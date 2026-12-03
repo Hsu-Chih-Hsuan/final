@@ -1,0 +1,47 @@
+
+<!-- ============================================================
+       ① Hero｜大圖版：一張大圖＋大標＋小標
+============================================================ -->
+  <header class="hero hero--image">
+
+    <!-- ✏️ 換成你的圖片；alt 用一句話描述圖片內容 -->
+    <!-- 圖片焦點：如果手機版裁掉了重點，在 header 加上 style="--focus: 30% center"（左右%、上下） -->
+    <figure class="hero-media">
+      <img
+        src="images/hero.jpg"
+        alt="請用一句話描述這張圖片的內容"
+        fetchpriority="high">
+    </figure>
+
+    <div class="hero-content">
+      <!-- ✏️ 專題名稱或分類 -->
+      <p class="hero-kicker">視覺設計期末專題｜專題名稱</p>
+      <!-- ✏️ 大標 -->
+      <h1 class="hero-title">大標題：用一句話點出這個故事</h1>
+      <!-- ✏️ 小標 -->
+      <p class="hero-sub">小標題：再用一兩句話補充，引導讀者想繼續往下看。</p>
+      <a class="scroll-cue" href="#setting">往下捲動 ↓</a>
+    </div>
+
+    <!-- ✏️ 圖片來源（自己拍的也寫「作者自攝」） -->
+    <p class="hero-credit">圖片來源：請填入</p>
+  </header>
+
+
+=============================================================
+hero區，若要換成影片，<figure class="hero-media">裡面替換成以下
+=============================================================
+原本
+<img
+        src="images/hero.jpg"
+        alt="請用一句話描述這張圖片的內容"
+        fetchpriority="high">
+
+替換
+<video class="slideVideo" autoplay muted loop playsinline preload="metadata">
+    <source src="images/hero.mp4" type="video/mp4">
+</video>
+
+
+
+

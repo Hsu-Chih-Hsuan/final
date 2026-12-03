@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  網頁資料敘事｜D 捲動式（Scrollytelling）範例
+  ============================================================
+  檔案結構：
+    index.html      ← 本檔，內容都在這裡改
+    css/style.css   ← 樣式
+    js/main.js      ← 捲動切換圖表（一般不需要修改）
+
+  頁面骨架：
+    ① Hero｜Hook
+    ② 背景｜Setting
+    ③ Q1 描述現況     （故事的基準）
+    ④ Q2 比較差異     （出現轉折）
+    ⑤ Q3 趨勢或關係   （關鍵發現 Aha Moment）
+    ⑥ 結論｜Next Steps
+    ⑦ 資料來源與方法
+
+  要改的地方都標了「✏️」。
+
+  ============================================================
+-->
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- ✏️ 網頁標題 -->
+  <title>專題名稱｜網頁資料敘事</title>
+  <!-- ✏️ 網頁摘要（分享到社群時會顯示） -->
+  <meta name="description" content="用一句話說明這個專題在講什麼。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  
+  <!-- ============================================================
+       ① Hero｜Hook：一個反常的數字或問題，讓人想繼續往下看
+       ============================================================ -->
+  <header class="hero">
+    <!-- ✏️ 專題名稱或分類 -->
+    <p class="hero-kicker">視覺設計期末專題｜蜜蜂消失的真相</p>
+    <!-- ✏️ 整個專題裡最有衝擊力的一個數字 -->
+    <p class="hero-number">XX%</p>
+    <!-- ✏️ 一句話：最反常、最讓人好奇的發現或問題 -->
+    <h1 class="hero-title">用一句話寫出最讓人意外的發現</h1>
+    <!-- ✏️ 補充一句，引導讀者往下看 -->
+    <p class="hero-sub">誰是幕後真兇呢？</p>
+    <a class="scroll-cue" href="#setting">往下捲動 ↓</a>
+  </header>
+
+  <main>
+
+    <!-- ============================================================
+         ② 背景｜Setting：交代脈絡，讓讀者知道為什麼要在意
+         ============================================================ -->
+    <section class="block" id="setting">
+      <div class="block-inner">
+        <p class="label">背景</p>
+        <!-- ✏️ -->
+        <h2>美國蜂群數量變化、健康威脅與損失原因分析</h2>
+        <p>蜜蜂是維持農業授粉與生態系穩定的重要昆蟲，然而，蜂群大量損失的議題，引發全球對生態平衡及農業授粉安全的關注。透過美國農業部（USDA）2015-2025年的統計資料，探討蜜蜂消失背後的原因。</p>
+        <p>接下來...</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ③④⑤ 資料故事：左側圖表固定，右側文字捲過時切換圖表
+         手機版：圖表固定在上方，文字卡片在下方捲動
+         ============================================================ -->
+    <section class="story" id="story" aria-label="資料故事">
+
+      <!-- 固定在畫面上的圖表區 -->
+      <div class="graphic">
+
+        <!-- 進度指示：目前看到第幾個問題，也可以點擊跳轉 -->
+        <nav class="progress" aria-label="故事進度">
+          <button class="progress-dot is-active" type="button" data-target="0">Q1 現況</button>
+          <button class="progress-dot" type="button" data-target="1">Q2 差異</button>
+          <button class="progress-dot" type="button" data-target="2">Q3 趨勢</button>
+        </nav>
+
+        <div class="graphic-stack">
+
+          <!-- 圖表 Q1：描述現況 -->
+          <figure class="chart-slot is-active" data-slot="0">
+            <figcaption class="chart-kicker">Q1｜描述現況</figcaption>
+            <p class="hero-number">27.3%</p>
+            <div class="chart-frame chart-frame--auto">
+              <iframe
+                src=""
+                title="Q3 圖表：請寫一句圖表說明"
+                aria-label="散佈圖"
+                loading="lazy"
+                scrolling="no"
+                allowfullscreen></iframe>
+              <div class="chart-placeholder" aria-hidden="true">
+                <strong>Q3 圖表放這裡</strong>
+                <span>把 iframe 的 src 換成內嵌網址</span>
+                <code>https://datawrapper.dwcdn.net/…</code>
+              </div>
+            </div>
+            <!-- ✏️ 圖表下方的小字：資料來源 -->
+            <p class="chart-note">資料來源：請填入</p>
+          </figure>
+
+          <!-- 圖表 Q2：比較差異 -->
+          <figure class="chart-slot" data-slot="1">
+            <figcaption class="chart-kicker">Q2｜比較差異</figcaption>
+            <div class="chart-frame">
+              <!-- ✏️ -->
+              <iframe
+                src="https://datawrapper.dwcdn.net/yAdhT/5/"
+                title="Q2 圖表：請寫一句圖表說明"
+                loading="lazy"
+                allowfullscreen></iframe>
+              <div class="chart-placeholder" aria-hidden="true">
+                <strong>Q2 圖表放這裡</strong>
+                <span>把 iframe 的 src 換成內嵌網址</span>
+                <code>https://datawrapper.dwcdn.net/…</code>
+              </div>
+            </div>
+            <p class="chart-note">資料來源：請填入</p>
+          </figure>
+
+          <!-- 圖表 Q3：趨勢或關係 -->
+          <figure class="chart-slot" data-slot="2">
+            <figcaption class="chart-kicker">Q3｜趨勢或關係</figcaption>
+            <div class="chart-frame">
+              <!-- ✏️ -->
+              <iframe
+                src="https://flo.uri.sh/visualisation/31045147/embed"
+                title="Q3 圖表：請寫一句圖表說明"
+                loading="lazy"
+                allowfullscreen></iframe>
+              <div class="chart-placeholder" aria-hidden="true">
+                <strong>Q3 圖表放這裡</strong>
+                <span>把 iframe 的 src 換成內嵌網址</span>
+                <code>https://flo.uri.sh/visualisation/…/embed</code>
+              </div>
+            </div>
+            <p class="chart-note">資料來源：請填入</p>
+          </figure>
+
+        </div>
+      </div>
+
+      <!-- 捲動的文字段落：數量要和上面的 chart-slot 一樣 -->
+      <div class="steps">
+
+        <!-- ③ Q1 描述現況：建立基準，「一般情況是這樣」 -->
+        <article class="step" data-step="0">
+          <div class="step-card">
+            <p class="label">Q1｜描述現況</p>
+            <!-- ✏️ 標題直接寫結論，不要寫「圖表一」 -->
+            <h2>瓦蟎：蜂群健康的重要威脅</h2>
+            <!-- ✏️ 說明 -->
+            <p>瓦蟎（Varroa mites）是蜂群重要的健康壓力來源，高於其他害蟲與寄生蟲、疾病、農藥（殺蟲劑）、疾病及其他威脅。</p>
+            <!-- ✏️ 轉場句：把讀者帶到下一個問題。這句最常被省略，但最重要 -->
+            <p class="transition">但是...</p>
+          </div>
+        </article>
+
+        <!-- ④ Q2 比較差異：出現轉折，「但是這裡不一樣」 -->
+        <article class="step" data-step="1">
+          <div class="step-card">
+            <p class="label">Q2｜比較差異</p>
+            <!-- ✏️ -->
+            <h2>Q4-Q1是蜂群損失高峰期</h2>
+            <p>2015–2025 年美國季度蜂群損失數量趨勢呈現季節性波動，每年的第四季（10-12月）至隔年第一季（1-3月）蜂群損失數量較高。</p>
+            <!-- ✏️ 轉場句 -->
+            <p class="transition">但是...</p>
+          </div>
+        </article>
+
+        <!-- ⑤ Q3 趨勢或關係：關鍵發現 Aha Moment -->
+        <article class="step" data-step="2">
+          <div class="step-card">
+            <p class="label">Q3｜趨勢或關係</p>
+            <!-- ✏️ -->
+            <h2>CCD 並非蜂群損失的主要原因 </h2>
+            <p>根據 2015–2025 年的數據顯示，符合CCD症狀的蜂群平均占兩成左右（21.66%）。。</p>
+            <p>提醒：相關不等於因果，用詞要精準。</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ⑥ 結論｜Next Steps：所以呢？讀者該知道或做什麼
+         ============================================================ -->
+    <section class="block block--alt" id="conclusion">
+      <div class="block-inner">
+        <p class="label">結論</p>
+        <h2>所以呢？</h2>
+        <!-- ✏️ 一句話的核心結論（Big Idea） -->
+        <p class="takeaway">用一句完整的句子，寫出整個專題最想讓讀者記住的事。</p>
+        <!-- ✏️ 具體的下一步：給誰、做什麼 -->
+        <ul class="next-steps">
+          <li>
+            <strong>給〔對象 A〕</strong>
+            可以採取的具體行動。
+          </li>
+          <li>
+            <strong>給〔對象 B〕</strong>
+            可以採取的具體行動。
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ⑦ 資料來源與方法：網頁敘事的基本誠信
+         ============================================================ -->
+    <section class="block" id="sources">
+      <div class="block-inner sources">
+        <p class="label">資料來源與方法</p>
+
+        <!-- ✏️ 每張圖的來源與製作工具 -->
+        <h3>資料來源</h3>
+        <ul>
+          <li>Q1：機構名稱，年份，〈資料名稱〉，<a href="#">連結</a>。製作工具：Datawrapper／Flourish</li>
+          <li>Q2：機構名稱，年份，〈資料名稱〉，<a href="#">連結</a>。製作工具：Datawrapper／Flourish</li>
+          <li>Q3：機構名稱，年份，〈資料名稱〉，<a href="#">連結</a>。製作工具：Datawrapper／Flourish</li>
+        </ul>
+
+        <!-- ✏️ -->
+        <h3>處理方式</h3>
+        <ul>
+          <li>說明資料怎麼整理，例如：篩選了哪些項目、怎麼計算比例或平均。</li>
+        </ul>
+
+        <!-- ✏️ -->
+        <h3>限制</h3>
+        <ul>
+          <li>說明這份資料不能證明什麼，例如：樣本範圍、時間範圍、統計方式的限制。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <!-- ✏️ 作者資訊 -->
+    <p>作者：○○○｜視覺設計期末作品｜2026</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
