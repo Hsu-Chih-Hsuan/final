@@ -36,16 +36,28 @@
   <!-- ============================================================
        ① Hero｜Hook：一個反常的數字或問題，讓人想繼續往下看
        ============================================================ -->
-  <header class="hero">
-    <!-- ✏️ 專題名稱或分類 -->
-    <p class="hero-kicker">視覺設計期末專題｜蜜蜂消失的真相</p>
-    <!-- ✏️ 整個專題裡最有衝擊力的一個數字 -->
-    <p class="hero-number">40%</p>
-    <!-- ✏️ 一句話：最反常、最讓人好奇的發現或問題 -->
-    <h1 class="hero-title">每年有將近一半的蜂群憑空蒸發，<br>蜂巢裡卻找不到一具屍體</h1>
-    <!-- ✏️ 補充一句，引導讀者往下看 -->
-    <p class="hero-sub">瓦蟎、農藥與寄生蟲，究竟誰是造成蜜蜂消失的真兇？</p>
-    <a class="scroll-cue" href="#setting">揭開謎團 ↓</a>
+  <header class="hero hero--image">
+
+    <!-- ✏️ 換成你的圖片；alt 用一句話描述圖片內容 -->
+    <!-- 圖片焦點：如果手機版裁掉了重點，在 header 加上 style="--focus: 30% center"（左右%、上下） -->
+    <figure class="hero-media">
+      <video class="slideVideo" autoplay muted loop playsinline preload="metadata">
+    <source src="images/herobee.mp4" type="video/mp4">
+</video>
+    </figure>
+
+    <div class="hero-content">
+      <!-- ✏️ 專題名稱或分類 -->
+      <p class="hero-kicker">視覺設計期末專題｜專題名稱</p>
+      <!-- ✏️ 大標 -->
+      <h1 class="hero-title">蜜蜂消失的真相</h1>
+      <!-- ✏️ 小標 -->
+      <p class="hero-sub">每年有將近一半的蜂群憑空蒸發，蜂巢裡卻找不到屍體</p>
+      <a class="scroll-cue" href="#setting">揭開謎團 ↓</a>
+    </div>
+
+    <!-- ✏️ 圖片來源（自己拍的也寫「作者自攝」） -->
+    <p class="hero-credit">影片來源：請填入</p>
   </header>
 
   <main>
