@@ -1,264 +1,340 @@
 <!DOCTYPE html>
-<!--
-  ============================================================
-  網頁資料敘事｜D 捲動式（Scrollytelling）範例
-  ============================================================
-  檔案結構：
-    index.html      ← 本檔，內容都在這裡改
-    css/style.css   ← 樣式
-    js/main.js      ← 捲動切換圖表（一般不需要修改）
-
-  頁面骨架：
-    ① Hero｜Hook
-    ② 背景｜Setting
-    ③ Q1 描述現況     （故事的基準）
-    ④ Q2 比較差異     （出現轉折）
-    ⑤ Q3 趨勢或關係   （關鍵發現 Aha Moment）
-    ⑥ 結論｜Next Steps
-    ⑦ 資料來源與方法
-
-  要改的地方都標了「✏️」。
-
-  ============================================================
--->
-<html>
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- ✏️ 網頁標題 -->
-  <title>專題名稱｜網頁資料敘事</title>
-  <!-- ✏️ 網頁摘要（分享到社群時會顯示） -->
-  <meta name="description" content="用一句話說明這個專題在講什麼。">
+
+  <title>蜜蜂失蹤調查｜網頁資料敘事</title>
+  <meta name="description" content="從美國 2015–2025 年蜜蜂群落調查資料，認識蜂群健康威脅、季度損失與長期變化。">
+
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-  
-  <!-- ============================================================
-       ① Hero｜Hook：一個反常的數字或問題，讓人想繼續往下看
-       ============================================================ -->
-  <header class="hero hero--image">
 
-    <!-- ✏️ 換成你的圖片；alt 用一句話描述圖片內容 -->
-    <!-- 圖片焦點：如果手機版裁掉了重點，在 header 加上 style="--focus: 30% center"（左右%、上下） -->
+<body>
+
+  <!-- ① Hero -->
+
+  <header class="hero hero--image">
     <figure class="hero-media">
       <video class="slideVideo" autoplay muted loop playsinline preload="metadata">
-    <source src="images/herobee.mp4" type="video/mp4">
-</video>
+        <source src="images/herobee.mp4" type="video/mp4">
+      </video>
     </figure>
 
     <div class="hero-content">
-      <!-- ✏️ 專題名稱或分類 -->
-      <p class="hero-kicker">視覺設計期末專題｜專題名稱</p>
-      <!-- ✏️ 大標 -->
-      <h1 class="hero-title">蜜蜂消失的真相</h1>
-      <!-- ✏️ 小標 -->
-      <p class="hero-sub">每年有將近一半的蜂群憑空蒸發，蜂巢裡卻找不到屍體</p>
-      <a class="scroll-cue" href="#setting">揭開謎團 ↓</a>
+      <p class="hero-kicker">視覺設計期末專題｜蜜蜂失蹤調查</p>
+      <h1 class="hero-title">蜜蜂，正在消失嗎？</h1>
+      <p class="hero-sub">從十年數據，看見蜂群損失背後的變化。</p>
+      <a class="scroll-cue" href="#setting">SCROLL TO EXPLORE ↓</a>
     </div>
 
-    <!-- ✏️ 圖片來源（自己拍的也寫「作者自攝」） -->
-    <p class="hero-credit">影片來源：請填入</p>
+    <p class="hero-credit">
+      影片來源：jensb / Pixabay
+      <a href="https://pixabay.com/videos/honeybee-bee-flower-daisy-pollen-1938/"
+         target="_blank" rel="noopener noreferrer">原始影片</a>
+    </p>
   </header>
+
 
   <main>
 
-    <!-- ============================================================
-         ② 背景｜Setting：交代脈絡，讓讀者知道為什麼要在意
-         ============================================================ -->
+    <!-- ② 背景 -->
+
     <section class="block" id="setting">
       <div class="block-inner">
+
         <p class="label">背景</p>
-        <!-- ✏️ -->
-        <h2>美國蜂群數量變化、健康威脅與損失原因分析</h2>
-        <p>蜜蜂是維持農業授粉與生態系穩定的重要昆蟲，然而，蜂群大量損失的議題，引發全球對生態平衡及農業授粉安全的關注。透過美國農業部（USDA）2015-2025年的統計資料，探討蜜蜂消失背後的原因。</p>
-        <p>接下來...</p>
+
+        <h2>蜂群的變化，與我們息息相關</h2>
+
+        <p>
+          蜜蜂採集花蜜、傳播花粉，參與許多農作物的授粉。牠們的生存與農業、生態環境，甚至我們的日常生活都有關。
+        </p>
+
+        <p>
+          本專題整理美國農業部（USDA NASS）2015–2025 年的蜂群調查資料，從健康威脅、季度損失與長期變化，看看這十年間的蜂群經歷了什麼。
+        </p>
+
+        <p>
+          從一個蜂群的健康開始，接著看看損失發生的時間，最後再理解 CCD 在其中所占的比例。
+        </p>
+
       </div>
     </section>
 
-    <!-- ============================================================
-         ③④⑤ 資料故事：左側圖表固定，右側文字捲過時切換圖表
-         手機版：圖表固定在上方，文字卡片在下方捲動
-         ============================================================ -->
+
+    <!-- ③④⑤ 資料故事 -->
+
     <section class="story" id="story" aria-label="資料故事">
 
-      <!-- 固定在畫面上的圖表區 -->
       <div class="graphic">
 
-        <!-- 進度指示：目前看到第幾個問題，也可以點擊跳轉 -->
         <nav class="progress" aria-label="故事進度">
           <button class="progress-dot is-active" type="button" data-target="0">Q1 現況</button>
           <button class="progress-dot" type="button" data-target="1">Q2 差異</button>
           <button class="progress-dot" type="button" data-target="2">Q3 趨勢</button>
         </nav>
 
+
         <div class="graphic-stack">
 
-          <!-- 圖表 Q1：描述現況 -->
+          <!-- Q1 -->
+
           <figure class="chart-slot is-active" data-slot="0">
             <figcaption class="chart-kicker">Q1｜描述現況</figcaption>
+
             <p class="hero-number">27.3%</p>
+            <p class="chart-subtitle">2025年 受到瓦蟎影響的蜂群比例</p>
+
             <div class="chart-frame chart-frame--auto">
               <iframe
-                src=""
-                title="Q3 圖表：請寫一句圖表說明"
-                aria-label="散佈圖"
+                src="請替換成Q1圖表內嵌網址"
+                title="2015–2025 年美國蜂群受到瓦蟎影響的比例"
                 loading="lazy"
                 scrolling="no"
-                allowfullscreen></iframe>
+                allowfullscreen>
+              </iframe>
+
               <div class="chart-placeholder" aria-hidden="true">
-                <strong>Q3 圖表放這裡</strong>
-                <span>把 iframe 的 src 換成內嵌網址</span>
-                <code>https://datawrapper.dwcdn.net/…</code>
+                <strong>Q1 圖表放這裡</strong>
+                <span>請替換成圖表內嵌網址</span>
+                <code>Datawrapper / Flourish embed URL</code>
               </div>
             </div>
-            <!-- ✏️ 圖表下方的小字：資料來源 -->
-            <p class="chart-note">資料來源：請填入</p>
+
+            <p class="chart-note">資料來源：USDA NASS，2015–2025。</p>
           </figure>
 
-          <!-- 圖表 Q2：比較差異 -->
+
+          <!-- Q2 -->
+
           <figure class="chart-slot" data-slot="1">
             <figcaption class="chart-kicker">Q2｜比較差異</figcaption>
+
             <div class="chart-frame">
-              <!-- ✏️ -->
               <iframe
                 src="https://datawrapper.dwcdn.net/yAdhT/5/"
-                title="Q2 圖表：請寫一句圖表說明"
+                title="2015–2025 年不同季度的蜂群損失比例"
                 loading="lazy"
-                allowfullscreen></iframe>
+                allowfullscreen>
+              </iframe>
+
               <div class="chart-placeholder" aria-hidden="true">
                 <strong>Q2 圖表放這裡</strong>
-                <span>把 iframe 的 src 換成內嵌網址</span>
+                <span>請替換成圖表內嵌網址</span>
                 <code>https://datawrapper.dwcdn.net/…</code>
               </div>
             </div>
-            <p class="chart-note">資料來源：請填入</p>
+
+            <p class="chart-note">資料來源：USDA NASS，2015–2025。</p>
           </figure>
 
-          <!-- 圖表 Q3：趨勢或關係 -->
+
+          <!-- Q3 -->
+
           <figure class="chart-slot" data-slot="2">
             <figcaption class="chart-kicker">Q3｜趨勢或關係</figcaption>
+
             <div class="chart-frame">
-              <!-- ✏️ -->
               <iframe
                 src="https://flo.uri.sh/visualisation/31045147/embed"
-                title="Q3 圖表：請寫一句圖表說明"
+                title="2015–2025 年蜂群損失與 CCD 的比例"
                 loading="lazy"
-                allowfullscreen></iframe>
+                allowfullscreen>
+              </iframe>
+
               <div class="chart-placeholder" aria-hidden="true">
                 <strong>Q3 圖表放這裡</strong>
-                <span>把 iframe 的 src 換成內嵌網址</span>
+                <span>請替換成圖表內嵌網址</span>
                 <code>https://flo.uri.sh/visualisation/…/embed</code>
               </div>
             </div>
-            <p class="chart-note">資料來源：請填入</p>
+
+            <p class="chart-note">資料來源：USDA NASS，2015–2025。</p>
           </figure>
 
         </div>
       </div>
 
-      <!-- 捲動的文字段落：數量要和上面的 chart-slot 一樣 -->
+
       <div class="steps">
 
-        <!-- ③ Q1 描述現況：建立基準，「一般情況是這樣」 -->
+        <!-- Q1 現況 -->
+
         <article class="step" data-step="0">
           <div class="step-card">
+
             <p class="label">Q1｜描述現況</p>
-            <!-- ✏️ 標題直接寫結論，不要寫「圖表一」 -->
-            <h2>瓦蟎：蜂群健康的重要威脅</h2>
-            <!-- ✏️ 說明 -->
-            <p>瓦蟎（Varroa mites）是蜂群重要的健康壓力來源，高於其他害蟲與寄生蟲、疾病、農藥（殺蟲劑）、疾病及其他威脅。</p>
-            <!-- ✏️ 轉場句：把讀者帶到下一個問題。這句最常被省略，但最重要 -->
-            <p class="transition">但是...</p>
+
+            <h2>瓦蟎，是蜂群健康的重要威脅</h2>
+
+            <p>
+              瓦蟎（Varroa mites）會寄生在蜜蜂身上，也可能傳播病毒，影響蜂群健康。
+            </p>
+
+            <p>
+              根據 USDA 2025 年的調查，有 27.3% 的蜂群受到瓦蟎影響。在各項健康壓力因素中，瓦蟎是值得關注的威脅之一。
+            </p>
+
+            <p class="transition">
+              蜂群健康受到威脅，損失又集中發生在什麼時候？
+            </p>
+
           </div>
         </article>
 
-        <!-- ④ Q2 比較差異：出現轉折，「但是這裡不一樣」 -->
+
+        <!-- Q2 差異 -->
+
         <article class="step" data-step="1">
           <div class="step-card">
+
             <p class="label">Q2｜比較差異</p>
-            <!-- ✏️ -->
-            <h2>Q4-Q1是蜂群損失高峰期</h2>
-            <p>2015–2025 年美國季度蜂群損失數量趨勢呈現季節性波動，每年的第四季（10-12月）至隔年第一季（1-3月）蜂群損失數量較高。</p>
-            <!-- ✏️ 轉場句 -->
-            <p class="transition">但是...</p>
+
+            <h2>蜂群損失，隨季度而有所不同</h2>
+
+            <p>
+              蜂群損失並不是全年平均發生。從十年的季度資料來看，第一季的平均損失比例較高，第四季也有相對明顯的損失。
+            </p>
+
+            <p>
+              季節更迭、氣候與蜜源條件，都可能影響蜂群的生活。
+            </p>
+
+            <p class="transition">
+              除了季節變化，拉長時間來看，這些損失又呈現什麼樣的面貌？
+            </p>
+
           </div>
         </article>
 
-        <!-- ⑤ Q3 趨勢或關係：關鍵發現 Aha Moment -->
+
+        <!-- Q3 趨勢 -->
+
         <article class="step" data-step="2">
           <div class="step-card">
+
             <p class="label">Q3｜趨勢或關係</p>
-            <!-- ✏️ -->
-            <h2>CCD 並非蜂群損失的主要原因 </h2>
-            <p>根據 2015–2025 年的數據顯示，符合CCD症狀的蜂群平均占兩成左右（21.66%）。。</p>
-            <p>提醒：相關不等於因果，用詞要精準。</p>
+
+            <h2>蜂群損失，不全然是 CCD</h2>
+
+            <p>
+              蜂群崩壞症候群（CCD）是蜜蜂研究中受到關注的現象，常見特徵是成年蜜蜂大量減少，蜂巢內卻仍留有蜂王、幼蟲與食物。
+            </p>
+
+            <p>
+              但並非所有蜂群損失都屬於 CCD。2015–2025 年的資料顯示，符合 CCD 條件的損失約占全部蜂群損失的 21.66%。
+            </p>
+
+            <p class="transition">
+              蜂群的變化，背後其實牽涉著更多健康與環境因素。
+            </p>
+
           </div>
         </article>
 
       </div>
     </section>
 
-    <!-- ============================================================
-         ⑥ 結論｜Next Steps：所以呢？讀者該知道或做什麼
-         ============================================================ -->
+
+    <!-- ⑥ 結論 -->
+
     <section class="block block--alt" id="conclusion">
       <div class="block-inner">
-        <p class="label">結論</p>
-        <h2>蜂群損失是多重壓力交織的結果</h2>
-        <!-- ✏️ 一句話的核心結論（Big Idea） -->
-        <p class="takeaway">2015–2025 年美國蜂群統計顯示，蜂群損失呈現季節性週期波動，長期變化並未呈現持續大幅上升的趨勢。從瓦蟎侵擾到越冬期間的生存壓力，蜂群健康受到多種因素交互影響；而符合 CCD 症狀的損失僅占其中一部分。
 
-美國蜂群的生存危機，反映出寄生蟎害、疾病、環境壓力與季節變化交互作用的複雜問題。 蜂群數量僅呈現族群規模，無法完整反映其健康與存續狀態。評估蜜蜂生存危機，仍須進一步關注蜂群健康、養蜂管理及生態環境的長期變化。</p>
-        <!-- ✏️ 具體的下一步：給誰、做什麼 -->
+        <p class="label">結論</p>
+
+        <h2>每一個蜂群，都與我們的生活相連</h2>
+
+        <blockquote class="takeaway">
+          當蜜蜂失去棲身之處，我們也正在失去與自然共存的可能。
+        </blockquote>
+
+        <p>
+          從瓦蟎的威脅、季度損失的差異，到 CCD 所占的比例，十年的數據讓我們看見：蜂群損失並沒有單一答案。牠們的生存，也與環境及人類的生活方式緊密相連。
+        </p>
+
+        <p>
+          或許，我們可以從身邊的小事開始，為蜜蜂留下一點空間。
+        </p>
+
         <ul class="next-steps">
           <li>
-            <strong>給〔對象 A〕</strong>
-            可以採取的具體行動。
+            <strong>給每一位生活在自然中的你</strong>
+            <p>
+              多認識蜜蜂與授粉昆蟲，選擇友善環境的農產品，支持對土地更溫柔的耕作方式。
+            </p>
           </li>
+
           <li>
-            <strong>給〔對象 B〕</strong>
-            可以採取的具體行動。
+            <strong>給有一方種植空間的你</strong>
+            <p>
+              種下不同季節開花的蜜源植物，減少不必要的農藥使用，讓蜜蜂在生活周遭也能找到食物。
+            </p>
           </li>
         </ul>
+
       </div>
     </section>
 
-    <!-- ============================================================
-         ⑦ 資料來源與方法：網頁敘事的基本誠信
-         ============================================================ -->
+
+    <!-- ⑦ 資料來源與方法 -->
+
     <section class="block" id="sources">
       <div class="block-inner sources">
+
         <p class="label">資料來源與方法</p>
 
-        <!-- ✏️ 每張圖的來源與製作工具 -->
         <h3>資料來源</h3>
         <ul>
-          <li>Q1：機構名稱，年份，〈資料名稱〉，<a href="#">連結</a>。製作工具：Datawrapper／Flourish</li>
-          <li>Q2：機構名稱，年份，〈資料名稱〉，<a href="#">連結</a>。製作工具：Datawrapper／Flourish</li>
-          <li>Q3：機構名稱，年份，〈資料名稱〉，<a href="#">連結</a>。製作工具：Datawrapper／Flourish</li>
+          <li>
+            Q1：USDA NASS，2025，〈Honey Bee Colonies〉，
+            <a href="https://esmis.nal.usda.gov/publication/honey-bee-colonies"
+              target="_blank" rel="noopener noreferrer">連結</a>。
+            製作工具：HTML
+          </li>
+
+          <li>
+            Q2：USDA NASS，2015–2025，〈Honey Bee Colonies〉，
+            <a href="https://esmis.nal.usda.gov/publication/honey-bee-colonies"
+              target="_blank" rel="noopener noreferrer">連結</a>。
+            製作工具：Datawrapper
+          </li>
+
+          <li>
+            Q3：USDA NASS，2015–2025，〈Honey Bee Colonies〉，
+            <a href="https://esmis.nal.usda.gov/publication/honey-bee-colonies"
+              target="_blank" rel="noopener noreferrer">連結</a>。
+            製作工具：Flourish
+          </li>
         </ul>
 
-        <!-- ✏️ -->
-        <h3>處理方式</h3>
+        <h3>資料處理</h3>
         <ul>
-          <li>說明資料怎麼整理，例如：篩選了哪些項目、怎麼計算比例或平均。</li>
+          <li>研究期間：2015–2025 年完整年度。</li>
+          <li>Q1：呈現 2025 年受到瓦蟎影響的蜂群比例。</li>
+          <li>Q2：比較不同季度的蜂群損失比例。</li>
+          <li>Q3：以 CCD 損失數量除以全部蜂群損失數量，計算其占比。</li>
         </ul>
 
-        <!-- ✏️ -->
-        <h3>限制</h3>
+        <h3>研究限制</h3>
         <ul>
-          <li>說明這份資料不能證明什麼，例如：樣本範圍、時間範圍、統計方式的限制。</li>
+          <li>資料範圍為美國管理蜂群，不代表全球所有蜜蜂或野生蜂類。</li>
+          <li>健康壓力比例不等於該因素直接造成的蜂群損失比例。</li>
+          <li>蜂群損失涉及多種因素，資料呈現的是統計變化，無法單獨證明因果關係。</li>
         </ul>
+
       </div>
     </section>
 
   </main>
 
+
   <footer class="site-footer">
-    <!-- ✏️ 作者資訊 -->
-    <p>作者：○○○｜視覺設計期末作品｜2026</p>
+    <p>113000109 許致萱｜視覺設計期末作品｜2026</p>
   </footer>
 
   <script src="js/main.js"></script>
+
 </body>
 </html>
