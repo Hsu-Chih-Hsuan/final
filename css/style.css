@@ -219,7 +219,7 @@ a {
 }
 
 .hero-sub {
-  font-size: clamp(17px, 2vw, 20px);
+  font-size: clamp(16px, 2vw, 20px);
   color: var(--ink-soft);
   margin-top: 0.5em;
   max-width: 28em;
