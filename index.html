@@ -4,27 +4,77 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>蜜蜂失蹤調查｜網頁資料敘事</title>
-  <meta name="description" content="從美國 2015–2025 年蜜蜂群落調查資料，認識蜂群健康威脅、季度損失與長期變化。">
+  <title>蜜蜂死亡原因調查｜網頁資料敘事</title>
+  <meta name="description" content="從美國 2015–2025 年管理蜂群調查資料，依序從健康壓力、季節變化到 CCD 占比，解析蜜蜂為何死亡。">
 
   <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body data-stage="hero">
+
+  <!-- 游標蜜蜂動態軌跡與跟隨圖示（純裝飾） -->
+  <canvas class="bee-trail-canvas" id="bee-trail-canvas" aria-hidden="true"></canvas>
+  <div class="cursor-bee" id="cursor-bee" aria-hidden="true">
+    <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+      <g class="cursor-bee__wings">
+        <ellipse cx="14" cy="9.5" rx="4.2" ry="6.2" transform="rotate(-24 14 9.5)" fill="rgba(255,255,255,0.22)" stroke="#fff7e6" stroke-width="1.2"/>
+        <ellipse cx="14" cy="22.5" rx="4.2" ry="6.2" transform="rotate(24 14 22.5)" fill="rgba(255,255,255,0.22)" stroke="#fff7e6" stroke-width="1.2"/>
+      </g>
+      <ellipse cx="15.5" cy="16" rx="7.5" ry="4.8" fill="#ffbf32" stroke="#181310" stroke-width="1.3"/>
+      <path d="M12.5 11.7V20.3M16.2 11.4V20.6" stroke="#181310" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="22.8" cy="16" r="2.6" fill="#181310" stroke="#ffbf32" stroke-width="1.1"/>
+      <path d="M24.8 14.4L27.5 12.2M24.8 17.6L27.5 19.8" stroke="#ffbf32" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M8 16L5.5 16" stroke="#ffbf32" stroke-width="1.3" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- 桌機右側：捲動閱讀進度 -->
+  <aside class="scroll-flight" id="scroll-flight" aria-hidden="true">
+    <svg class="scroll-flight__svg" viewBox="0 0 48 360" fill="none">
+      <path
+        class="scroll-flight__track"
+        id="scroll-flight-path"
+        d="M24 14 C8 86, 40 144, 24 202 C10 262, 38 308, 24 346"
+        stroke="rgba(255, 240, 214, 0.16)"
+        stroke-width="1.4"
+        stroke-dasharray="4 6"
+        stroke-linecap="round"/>
+      <path
+        class="scroll-flight__progress"
+        id="scroll-flight-progress"
+        d="M24 14 C8 86, 40 144, 24 202 C10 262, 38 308, 24 346"
+        stroke="#ffbf32"
+        stroke-width="1.8"
+        stroke-dasharray="4 6"
+        stroke-linecap="round"/>
+      <g class="scroll-flight__bee" id="scroll-flight-bee">
+        <ellipse cx="0" cy="-4.5" rx="2.6" ry="4" transform="rotate(-18 0 -4.5)" fill="rgba(255,255,255,0.28)" stroke="#fff7e6" stroke-width="0.9"/>
+        <ellipse cx="0" cy="4.5" rx="2.6" ry="4" transform="rotate(18 0 4.5)" fill="rgba(255,255,255,0.28)" stroke="#fff7e6" stroke-width="0.9"/>
+        <ellipse cx="0" cy="0" rx="5.2" ry="3.4" fill="#ffbf32" stroke="#181310" stroke-width="1.1"/>
+        <path d="M-1.8 -3V3M1.4 -3.1V3.1" stroke="#181310" stroke-width="1.4"/>
+      </g>
+    </svg>
+  </aside>
+
+  <!-- 平板與手機頂部：閱讀進度條 -->
+  <div class="mobile-flight" id="mobile-flight" aria-hidden="true">
+    <div class="mobile-flight__bar" id="mobile-flight-bar"></div>
+    <span class="mobile-flight__dot" id="mobile-flight-dot"></span>
+  </div>
+
 
   <!-- ① Hero -->
-
-  <header class="hero hero--image">
+  <header class="hero hero--image" id="hero">
     <figure class="hero-media">
-      <video class="slideVideo" autoplay muted loop playsinline preload="metadata">
+      <video class="slideVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
         <source src="images/herobee.mp4" type="video/mp4">
       </video>
     </figure>
 
     <div class="hero-content">
-      <p class="hero-kicker">視覺設計期末專題｜蜜蜂失蹤調查</p>
-      <h1 class="hero-title">蜜蜂，正在消失嗎？</h1>
-      <p class="hero-sub">從十年數據，看見蜂群損失背後的變化。</p>
+      <p class="hero-kicker">視覺設計期末專題｜蜜蜂死亡原因調查</p>
+      <h1 class="hero-title">蜜蜂，為什麼會死亡？</h1>
+      <p class="hero-sub">根據美國 2015–2025 年管理蜂群調查資料，調查蜂群損失背後的原因。</p>
       <a class="scroll-cue" href="#setting">SCROLL TO EXPLORE ↓</a>
     </div>
 
@@ -38,110 +88,173 @@
 
   <main>
 
-    <!-- ② 背景 -->
+    <!-- ② 背景與導讀 -->
+    <section class="block block--decorated" id="setting">
+      <svg class="hex-bg hex-bg--top-right" viewBox="0 0 220 200" fill="none" aria-hidden="true">
+        <g stroke="#ffbf32" stroke-width="1.2">
+          <polygon points="60,12 90,29 90,63 60,80 30,63 30,29"/>
+          <polygon points="120,12 150,29 150,63 120,80 90,63 90,29" fill="rgba(255,191,50,0.12)"/>
+          <polygon points="180,12 210,29 210,63 180,80 150,63 150,29"/>
+          <polygon points="90,63 120,80 120,114 90,131 60,114 60,80"/>
+          <polygon points="150,63 180,80 180,114 150,131 120,114 120,80"/>
+          <polygon points="120,114 150,131 150,165 120,182 90,165 90,131" stroke-dasharray="4 4"/>
+        </g>
+      </svg>
 
-    <section class="block" id="setting">
       <div class="block-inner">
+        <p class="label">背景｜為什麼要關注蜂群損失？</p>
 
-        <p class="label">背景</p>
-
-        <h2>蜂群的變化，與我們息息相關</h2>
+        <h2>蜜蜂的消失，與我們的生活息息相關</h2>
 
         <p>
-          蜜蜂採集花蜜、傳播花粉，參與許多農作物的授粉。牠們的生存與農業、生態環境，甚至我們的日常生活都有關。
+         蜜蜂是重要的授粉昆蟲，從農作物生產到自然生態，都與牠們的活動密切相關。蜂群數量的變化，也牽動著農業生產與生態環境。
         </p>
 
         <p>
-          本專題整理美國農業部（USDA NASS）2015–2025 年的蜂群調查資料，從健康威脅、季度損失與長期變化，看看這十年間的蜂群經歷了什麼。
+          近年來，蜂群損失受到持續關注，其中，廣受討論的蜂群崩壞症候群（Colony Collapse Disorder，簡稱 CCD），常被視為蜜蜂大量消失的原因。但蜂群損失真的都是 CCD 造成的嗎？
         </p>
 
         <p>
-          從一個蜂群的健康開始，接著看看損失發生的時間，最後再理解 CCD 在其中所占的比例。
+          為了了解蜂群面臨的問題，本專題整理美國農業部國家農業統計局（USDA NASS）2015–2025 年的管理蜂群調查資料，從三個面向展開調查：蜂群面臨哪些健康威脅？損失集中在哪些季節？又有多少損失與 CCD 有關？
         </p>
-
       </div>
     </section>
 
 
     <!-- ③④⑤ 資料故事 -->
-
     <section class="story" id="story" aria-label="資料故事">
 
       <div class="graphic">
 
-        <nav class="progress" aria-label="故事進度">
-          <button class="progress-dot is-active" type="button" data-target="0">Q1 現況</button>
-          <button class="progress-dot" type="button" data-target="1">Q2 差異</button>
-          <button class="progress-dot" type="button" data-target="2">Q3 趨勢</button>
-        </nav>
+        <div class="graphic-header">
+          <nav class="progress progress--hex" aria-label="故事進度">
+            <button class="progress-dot is-active" type="button" data-target="0">
+              <span class="step-hex" aria-hidden="true">
+                <svg viewBox="0 0 32 34" width="32" height="34" fill="none">
+                  <polygon points="16,2 29,9.5 29,24.5 16,32 3,24.5 3,9.5"/>
+                </svg>
+                <span class="step-num">Q1</span>
+              </span>
+              <span class="step-text"></span>
+            </button>
+
+            <span class="progress-line" aria-hidden="true"></span>
+
+            <button class="progress-dot" type="button" data-target="1">
+              <span class="step-hex" aria-hidden="true">
+                <svg viewBox="0 0 32 34" width="32" height="34" fill="none">
+                  <polygon points="16,2 29,9.5 29,24.5 16,32 3,24.5 3,9.5"/>
+                </svg>
+                <span class="step-num">Q2</span>
+              </span>
+              <span class="step-text"></span>
+            </button>
+
+            <span class="progress-line" aria-hidden="true"></span>
+
+            <button class="progress-dot" type="button" data-target="2">
+              <span class="step-hex" aria-hidden="true">
+                <svg viewBox="0 0 32 34" width="32" height="34" fill="none">
+                  <polygon points="16,2 29,9.5 29,24.5 16,32 3,24.5 3,9.5"/>
+                </svg>
+                <span class="step-num">Q3</span>
+              </span>
+              <span class="step-text"></span>
+            </button>
+          </nav>
+        </div>
 
 
         <div class="graphic-stack">
 
-          <!-- Q1 -->
+          <!-- 01 健康壓力：互動比例圓圖 -->
+          <figure class="chart-slot is-active" data-slot="0">
+            <figcaption class="chart-kicker">2025 年美國蜂群健康壓力平均占比</figcaption>
 
-          <figure class="chart-slot" data-slot="1">
-            <figcaption class="chart-kicker">Q1｜描述現況</figcaption>
-
-            <div class="chart-frame">
-            <p class="hero-number">27.3%</p>
-            <p class="chart-subtitle">2025年 受到瓦蟎影響的蜂群比例</p>
-
-              <div class="chart-placeholder" aria-hidden="true">
-                <strong>Q2 圖表放這裡</strong>
-                <span>請替換成圖表內嵌網址</span>
-                <code>https://datawrapper.dwcdn.net/…</code>
+            <div class="chart-frame chart-frame--q1" id="q1-stressors-app">
+              <div class="q1-chart-wrap" id="q1-chart-wrap">
+                <div class="q1-stage" id="q1-stage" role="list" aria-label="2025 美國蜂群六大健康壓力互動比例圓圖"></div>
+                <div class="q1-tooltip" id="q1-tooltip" role="status" aria-live="polite" hidden></div>
               </div>
+
+              <div class="q1-selected-panel" id="q1-selected-panel" aria-live="polite" hidden></div>
+
+              <p class="q1-footnote">
+                點擊圓形可複選比較（再點一次取消），懸停可快速預覽。單一蜂群可能同時受多種壓力影響，故總和不為 100%。
+              </p>
             </div>
 
-            <p class="chart-note">資料來源：USDA NASS，2015–2025。</p>
+            <p class="chart-note">資料來源：USDA NASS〈Honey Bee Colonies〉，2025。</p>
           </figure>
 
-          <!-- Q2 -->
-
+          <!-- 02 季節變化：互動折線圖 -->
           <figure class="chart-slot" data-slot="1">
-            <figcaption class="chart-kicker">Q2｜比較差異</figcaption>
+            <figcaption class="chart-kicker">2015–2025 年各季平均損失群數</figcaption>
 
-            <div class="chart-frame">
-              <iframe
-                src="https://datawrapper.dwcdn.net/yAdhT/5/"
-                title="2015–2025 年不同季度的蜂群損失比例"
-                loading="lazy"
-                allowfullscreen>
-              </iframe>
-
-              <div class="chart-placeholder" aria-hidden="true">
-                <strong>Q2 圖表放這裡</strong>
-                <span>請替換成圖表內嵌網址</span>
-                <code>https://datawrapper.dwcdn.net/…</code>
+            <div class="chart-frame chart-frame--q2" id="q2-chart-app">
+              <div class="q2-legend" aria-hidden="true">
+                <span class="q2-legend-item">
+                  <span class="q2-line-key q2-line-key--qavg"></span>各季平均損失群數（2015–2025）
+                </span>
+                <span class="q2-legend-item">
+                  <span class="q2-line-key q2-line-key--bg"></span>個別年度（點選年份比較）
+                </span>
               </div>
+
+              <div class="q2-years" id="q2-years" aria-label="選擇比較年度"></div>
+
+              <div class="q2-chart-wrap" id="q2-chart-wrap">
+                <svg class="q2-svg" id="q2-svg" role="img" aria-label="美國蜂群 2015 至 2025 年各季損失群數互動折線圖"></svg>
+                <div class="q2-tooltip" id="q2-tooltip" hidden></div>
+              </div>
+
+              <p class="q2-footnote" id="q2-footnote">
+                懸停或點擊季度可檢視詳細群數。背景細線為未選取年度；2019 年 Q2 資料缺漏（NA），Q2 平均以 10 年計算。
+              </p>
             </div>
 
-            <p class="chart-note">資料來源：USDA NASS，2015–2025。</p>
+            <p class="chart-note">資料來源：USDA NASS〈Honey Bee Colonies〉，2015–2025。</p>
           </figure>
 
-
-          <!-- Q3 -->
-
+          <!-- 03 CCD 占比：100 隻蜜蜂比例陣列 -->
           <figure class="chart-slot" data-slot="2">
-            <figcaption class="chart-kicker">Q3｜趨勢或關係</figcaption>
+            <figcaption class="chart-kicker">2015–2025 年 CCD 損失占比</figcaption>
 
-            <div class="chart-frame">
-              <iframe
-                src="https://flo.uri.sh/visualisation/31045147/embed"
-                title="2015–2025 年蜂群損失與 CCD 的比例"
-                loading="lazy"
-                allowfullscreen>
-              </iframe>
+            <div class="chart-frame chart-frame--q3" id="q3-ccd-app">
+              <div class="q3-head">
+                <p class="q3-subtitle">2015–2025 季均損失 374,957 群｜每 1 隻蜜蜂代表 1%</p>
+                <div class="q3-legend" role="group" aria-label="篩選突顯類別">
+                  <button type="button" class="q3-stat-btn q3-stat-btn--ccd" data-group="ccd" aria-pressed="false">
+                    <span class="q3-stat-top">
+                      <span class="q3-swatch" aria-hidden="true"></span>
+                      <span class="q3-stat-label">CCD 症狀</span>
+                    </span>
+                    <strong class="q3-stat-pct" id="q3-ccd-pct">—</strong>
+                    <span class="q3-stat-sub" id="q3-ccd-avg">—</span>
+                  </button>
 
-              <div class="chart-placeholder" aria-hidden="true">
-                <strong>Q3 圖表放這裡</strong>
-                <span>請替換成圖表內嵌網址</span>
-                <code>https://flo.uri.sh/visualisation/…/embed</code>
+                  <button type="button" class="q3-stat-btn q3-stat-btn--other" data-group="other" aria-pressed="false">
+                    <span class="q3-stat-top">
+                      <span class="q3-swatch" aria-hidden="true"></span>
+                      <span class="q3-stat-label">其他原因損失</span>
+                    </span>
+                    <strong class="q3-stat-pct" id="q3-other-pct">—</strong>
+                    <span class="q3-stat-sub" id="q3-other-avg">—</span>
+                  </button>
+                </div>
               </div>
+
+              <div class="q3-chart-wrap" id="q3-chart-wrap">
+                <div class="q3-bee-grid" id="q3-bee-grid" role="img" aria-label="100 隻蜜蜂比例圖：CCD 占 21.66%，其他原因占 78.34%"></div>
+                <div class="q3-tooltip" id="q3-tooltip" role="status" aria-live="polite" hidden></div>
+              </div>
+
+              <p class="q3-footnote">
+                懸停或點擊上方標籤與蜜蜂可查看詳細數值；第 22 隻依比例切色（統計涵蓋 43 季，不含 2019 Q2 缺漏）。
+              </p>
             </div>
 
-            <p class="chart-note">資料來源：USDA NASS，2015–2025。</p>
+            <p class="chart-note">資料來源：USDA NASS〈Honey Bee Colonies〉，2015–2025。</p>
           </figure>
 
         </div>
@@ -150,77 +263,68 @@
 
       <div class="steps">
 
-        <!-- Q1 現況 -->
-
+        <!-- 01 描述現況 -->
         <article class="step" data-step="0">
           <div class="step-card">
+            <p class="label">Q1｜健康壓力</p>
 
-            <p class="label">Q1｜描述現況</p>
-
-            <h2>瓦蟎，是蜂群健康的重要威脅</h2>
+            <h2>瓦蟎是蜂群面臨的重要威脅</h2>
 
             <p>
-              瓦蟎（Varroa mites）會寄生在蜜蜂身上，也可能傳播病毒，影響蜂群健康。
+              從六大健康壓力來看，瓦蟎（Varroa mites）最為棘手：牠會直接寄生並吸食蜜蜂體液、傳播病毒，大幅削弱蜂群的抵抗力。
             </p>
 
             <p>
-              根據 USDA 2025 年的調查，有 27.3% 的蜂群受到瓦蟎影響。在各項健康壓力因素中，瓦蟎是值得關注的威脅之一。
+              以 2025 年四季平均計算，全美有 25.6% 的管理蜂群受到瓦蟎影響，遠高於其他害蟲、農藥暴露與疾病等風險——雖然健康壓力不等於直接死亡率，卻是蜂群走向崩潰的重要推手。
             </p>
 
             <p class="transition">
-              蜂群健康受到威脅，損失又集中發生在什麼時候？
+             蜂群受到多種健康壓力影響，這些損失又集中在一年中的什麼時候？
             </p>
-
           </div>
         </article>
 
-
-        <!-- Q2 差異 -->
-
+        <!-- 02 趨勢關係 -->
         <article class="step" data-step="1">
           <div class="step-card">
+            <p class="label">Q2｜季節變化</p>
 
-            <p class="label">Q2｜比較差異</p>
-
-            <h2>蜂群損失，隨季度而有所不同</h2>
-
-            <p>
-              蜂群損失並不是全年平均發生。從十年的季度資料來看，第一季的平均損失比例較高，第四季也有相對明顯的損失。
-            </p>
+            <h2>第一季與第四季，蜂群損失較為明顯</h2>
 
             <p>
-              季節更迭、氣候與蜜源條件，都可能影響蜂群的生活。
+              從 2015–2025 年的季度資料來看，蜂群損失在不同季節有所差異，第一季（1-3月）平均損失群數最高，第四季（10-12月）也相對偏高。
+
+這些季度差異呈現出蜂群損失的季節性變化，但氣候、越冬條件及蜜源供應等因素，仍需要進一步研究才能釐清其影響。
             </p>
 
             <p class="transition">
-              除了季節變化，拉長時間來看，這些損失又呈現什麼樣的面貌？
+              除了健康壓力與季節差異，經常被提及的 CCD，究竟占了多少蜂群損失？
             </p>
-
           </div>
         </article>
 
-
-        <!-- Q3 趨勢 -->
-
+        <!-- 03 比較差異 -->
         <article class="step" data-step="2">
           <div class="step-card">
-
-            <p class="label">Q3｜趨勢或關係</p>
+            <p class="label">Q3｜CCD 調查</p>
 
             <h2>蜂群損失，不全然是 CCD</h2>
 
             <p>
-              蜂群崩壞症候群（CCD）是蜜蜂研究中受到關注的現象，常見特徵是成年蜜蜂大量減少，蜂巢內卻仍留有蜂王、幼蟲與食物。
+              蜂群崩壞症候群（Colony Collapse Disorder，簡稱 CCD）是一種受到關注的蜂群異常現象，主要特徵為成年工蜂大量消失，蜂巢內仍留有蜂王、幼蟲與食物。
             </p>
 
             <p>
-              但並非所有蜂群損失都屬於 CCD。2015–2025 年的資料顯示，符合 CCD 條件的損失約占全部蜂群損失的 21.66%。
+              根據 2015–2025 年的統計，具有 CCD 症狀的蜂群損失占全部損失約 21.66%，其餘 78.34% 則歸於其他原因。
+
+這表示 CCD 並不能解釋所有蜂群損失，蜜蜂的生存仍受到多種因素影響。
             </p>
 
             <p class="transition">
-              蜂群的變化，背後其實牽涉著複雜健康與環境因素。
-            </p>
+              蜜蜂的消失並沒有單一答案，理解不同的健康與環境壓力，才能更完整地看見蜂群面臨的困境。
 
+
+            </p>
           </div>
         </article>
 
@@ -229,51 +333,101 @@
 
 
     <!-- ⑥ 結論 -->
+    <section class="block block--alt block--decorated" id="conclusion">
+      <svg class="hex-bg hex-bg--bottom-left hex-bg--relight" viewBox="0 0 240 210" fill="none" aria-hidden="true">
+        <g stroke="#ffbf32" stroke-width="1.2">
+          <polygon class="relight-cell" points="45,15 75,32 75,66 45,83 15,66 15,32"/>
+          <polygon class="relight-cell relight-cell--glow" points="105,15 135,32 135,66 105,83 75,66 75,32"/>
+          <polygon class="relight-cell" points="75,66 105,83 105,117 75,134 45,117 45,83"/>
+          <polygon class="relight-cell relight-cell--glow" points="135,66 165,83 165,117 135,134 105,117 105,83"/>
+          <polygon class="relight-cell" points="105,117 135,134 135,168 105,185 75,168 75,134"/>
+          <polygon class="relight-cell relight-cell--glow" points="165,117 195,134 195,168 165,185 135,168 135,134"/>
+        </g>
+      </svg>
 
-    <section class="block block--alt" id="conclusion">
       <div class="block-inner">
-
         <p class="label">結論</p>
 
-        <h2>每一個蜂群，都與我們的生活相連</h2>
+        <h2>蜜蜂的死亡，沒有單一答案</h2>
 
         <blockquote class="takeaway">
-          當蜜蜂失去棲身之處，我們也正在失去與自然共存的可能。
+          每一個蜂群，都與我們的生活相連
         </blockquote>
 
         <p>
-          從瓦蟎的威脅、季度損失的差異，到 CCD 所占的比例，十年的數據讓我們看見：蜂群損失並沒有單一答案。牠們的生存，也與環境及人類的生活方式緊密相連。
+          從瓦蟎等健康威脅、不同季度的損失差異，到 CCD 約占兩成的比例，數據呈現出蜂群損失背後的多重面向。
+
+CCD 並非所有蜂群損失的原因。健康壓力、季節變化與其他環境因素，都值得持續關注與研究。
         </p>
 
         <p>
-          或許，我們可以從身邊的小事開始，為蜜蜂留下一點空間。
+          這份調查以美國管理蜂群為對象，雖然無法代表全球所有蜜蜂的處境，卻提醒我們，蜜蜂的生存與農業及自然環境密不可分。
+
+從日常生活開始，我們也能為蜜蜂保留更多生存的空間。
+
+
         </p>
 
         <ul class="next-steps">
-          <li>
-            <strong>給每一位生活在自然中的你</strong>
-            <p>
-              多認識蜜蜂與授粉昆蟲，選擇友善環境的農產品，支持對土地更溫柔的耕作方式。
-            </p>
+          <li class="action-card">
+            <div class="action-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 56 56" width="52" height="52" fill="none" stroke="#ede9e3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 46 C18 35, 22 25, 29 14"/>
+                <path d="M21 34 C15 32, 13 27, 17 24 C20 27, 21 31, 21 34Z"/>
+                <path d="M24 27 C19 24, 18 19, 22 17 C25 20, 25 24, 24 27Z"/>
+                <path d="M23 35 C29 33, 32 29, 29 25 C26 28, 24 31, 23 35Z"/>
+                <path d="M26 26 C32 24, 34 20, 31 17 C28 19, 27 23, 26 26Z"/>
+                <path d="M12 46 H44" stroke="rgba(237,233,227,0.35)"/>
+                <ellipse cx="39" cy="18" rx="4.2" ry="2.8" transform="rotate(-18 39 18)" fill="rgba(255,191,50,0.22)" stroke="#ffbf32"/>
+                <path d="M37.5 16.2 L39 20.4" stroke="#ffbf32"/>
+                <path d="M36 14.5 C34.5 11.5, 38.5 10.5, 39.2 14.2" stroke="#ede9e3"/>
+                <circle cx="33" cy="24" r="1.1" fill="#ffbf32" stroke="none"/>
+                <circle cx="45" cy="25" r="1.1" fill="#ffbf32" stroke="none"/>
+              </svg>
+            </div>
+            <div class="action-card__body">
+              <strong>支持友善農作</strong>
+              <p>
+                選擇友善環境的農產品，減少農藥對蜜蜂及其他授粉昆蟲的影響。
+
+
+              </p>
+            </div>
           </li>
 
-          <li>
-            <strong>給有一方種植空間的你</strong>
-            <p>
-              種下不同季節開花的蜜源植物，減少不必要的農藥使用，讓蜜蜂在生活周遭也能找到食物。
-            </p>
+          <li class="action-card">
+            <div class="action-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 56 56" width="52" height="52" fill="none" stroke="#ede9e3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 36 H37 L34.5 46 H21.5 L19 36Z"/>
+                <path d="M17 33 H39 V36 H17 Z"/>
+                <path d="M28 33 V20"/>
+                <path d="M28 29 C23 28, 21 24, 24 22 C26 24, 28 26, 28 29Z"/>
+                <path d="M28 28 C33 27, 35 23, 32 21 C30 23, 28 25, 28 28Z"/>
+                <circle cx="28" cy="17" r="2.8" fill="#ffbf32" stroke="#ffbf32"/>
+                <path d="M28 11.5 C26.4 13, 26.4 14.2, 28 14.2 C29.6 14.2, 29.6 13, 28 11.5Z"/>
+                <path d="M22.5 17 C24 15.4, 25.2 15.4, 25.2 17 C25.2 18.6, 24 18.6, 22.5 17Z"/>
+                <path d="M33.5 17 C32 15.4, 30.8 15.4, 30.8 17 C30.8 18.6, 32 18.6, 33.5 17Z"/>
+                <path d="M24 13 C25.5 13, 26.2 14, 25.5 15"/>
+                <path d="M32 13 C30.5 13, 29.8 14, 30.5 15"/>
+                <path d="M44 21 C42 15, 38 12, 34 12" stroke="#ffbf32" stroke-dasharray="2.5 3.5" stroke-width="1.2"/>
+                <circle cx="44" cy="23" r="1.4" fill="#ffbf32" stroke="none"/>
+              </svg>
+            </div>
+            <div class="action-card__body">
+              <strong>種植蜜源植物</strong>
+              <p>
+                栽種不同季節開花的植物，減少不必要的用藥，讓蜜蜂在不同時節都能找到食物。
+              </p>
+            </div>
           </li>
         </ul>
-
       </div>
     </section>
 
 
     <!-- ⑦ 資料來源與方法 -->
-
     <section class="block" id="sources">
       <div class="block-inner sources">
-
         <p class="label">資料來源與方法</p>
 
         <h3>資料來源</h3>
@@ -281,40 +435,38 @@
           <li>
             Q1：USDA NASS，2025，〈Honey Bee Colonies〉，
             <a href="https://esmis.nal.usda.gov/publication/honey-bee-colonies"
-              target="_blank" rel="noopener noreferrer">連結</a>。
-            製作工具：HTML
+               target="_blank" rel="noopener noreferrer">連結</a>。
+            製作工具：HTML / CSS / JavaScript
           </li>
-
           <li>
             Q2：USDA NASS，2015–2025，〈Honey Bee Colonies〉，
             <a href="https://esmis.nal.usda.gov/publication/honey-bee-colonies"
-              target="_blank" rel="noopener noreferrer">連結</a>。
-            製作工具：Datawrapper
+               target="_blank" rel="noopener noreferrer">連結</a>。
+            製作工具：HTML / CSS / JavaScript（SVG）
           </li>
-
           <li>
             Q3：USDA NASS，2015–2025，〈Honey Bee Colonies〉，
             <a href="https://esmis.nal.usda.gov/publication/honey-bee-colonies"
-              target="_blank" rel="noopener noreferrer">連結</a>。
-            製作工具：Flourish
+               target="_blank" rel="noopener noreferrer">連結</a>。
+            製作工具：HTML / CSS / JavaScript（SVG）
           </li>
         </ul>
 
         <h3>資料處理</h3>
         <ul>
-          <li>研究期間：2015–2025 年完整年度。</li>
-          <li>Q1：呈現 2025 年受到瓦蟎影響的蜂群比例。</li>
-          <li>Q2：比較不同季度的蜂群損失比例。</li>
-          <li>Q3：以 CCD 損失數量除以全部蜂群損失數量，計算其占比。</li>
+          <li>研究期間：2015–2025 年（2019 年 Q2 原始資料缺漏，相關平均以有效季數計算）。</li>
+          <li>Q1：將 2025 年四季六項健康壓力數值各自平均，呈現全年受影響蜂群占比（可複選，總和不為 100%）。</li>
+          <li>Q2：比較 2015–2025 年各季平均損失群數，其中 Q2 平均排除 2019 年缺漏以 10 年計算。</li>
+          <li>Q3：加總 43 個有效季度的 CCD 損失群數，除以全部損失群數，計算整體平均占比。</li>
         </ul>
 
         <h3>研究限制</h3>
         <ul>
           <li>資料範圍為美國管理蜂群，不代表全球所有蜜蜂或野生蜂類。</li>
-          <li>健康壓力比例不等於該因素直接造成的蜂群損失比例。</li>
-          <li>蜂群損失涉及多種因素，資料呈現的是統計變化，無法單獨證明因果關係。</li>
+          <li>健康壓力比例代表受到影響的蜂群占比，不等於該因素直接造成的死亡比例。</li>
+          <li>季度損失呈現的是時間分布，無法單獨證明季節或氣候是死亡原因。</li>
+          <li>蜂群損失涉及多重因素，統計結果無法單獨證明特定因素與死亡之間的因果關係。</li>
         </ul>
-
       </div>
     </section>
 
@@ -322,7 +474,7 @@
 
 
   <footer class="site-footer">
-    <p>113000109 許致萱｜視覺設計期末作品｜2026</p>
+    <p>113000109 許致萱｜視覺設計期末專題｜2026</p>
   </footer>
 
   <script src="js/main.js"></script>

@@ -1,12 +1,8 @@
 /* ============================================================
    網頁資料敘事｜D 捲動式（Scrollytelling）樣式
-   斷點：
-     桌機   1024px 以上：左圖右文（3:2）
-     平板   768–1023px：左圖右文（1:1）
-     手機   767px 以下 ：圖表固定在上方，文字卡片在下方捲動
+   保留原版配色、字體與版面結構，移除圖表外框，整合蜜蜂視覺元素
    ============================================================ */
 
-/* ✏️ 顏色與字體：先決定一個強調色，其他盡量用灰階 */
 :root {
   --ink: #ffffff;
   --ink-soft: #ede9e3;
@@ -39,6 +35,7 @@ body {
   font-size: 18px;
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 h1,
@@ -69,7 +66,125 @@ a {
 }
 
 /* ============================================================
-   ① Hero
+   動態蜜蜂系統：游標微跟隨＋動態軌跡＋滾動飛行軌跡
+   ============================================================ */
+.bee-trail-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 90;
+}
+
+.cursor-bee {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  pointer-events: none;
+  z-index: 91;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+
+.cursor-bee.is-visible {
+  opacity: 0.92;
+}
+
+.cursor-bee.is-hidden {
+  opacity: 0 !important;
+}
+
+.cursor-bee__wings {
+  transform-origin: 14px 16px;
+  animation: bee-flutter 0.16s ease-in-out infinite alternate;
+}
+
+@keyframes bee-flutter {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.74);
+  }
+}
+
+.scroll-flight {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: min(64vh, 360px);
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.85;
+}
+
+.scroll-flight__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.scroll-flight__bee {
+  filter: drop-shadow(0 0 6px rgba(255, 191, 50, 0.45));
+}
+
+.mobile-flight {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 240, 214, 0.08);
+  z-index: 60;
+  pointer-events: none;
+}
+
+.mobile-flight__bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(255, 191, 50, 0.35), var(--accent));
+}
+
+.mobile-flight__dot {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(255, 191, 50, 0.85);
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 1180px) {
+  .scroll-flight {
+    display: none;
+  }
+
+  .mobile-flight {
+    display: block;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .bee-trail-canvas,
+  .cursor-bee {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+   ① Hero（維持原本字級與排版）
    ============================================================ */
 .hero {
   min-height: 100vh;
@@ -124,18 +239,13 @@ a {
   }
 }
 
-/* ------------------------------------------------------------
-   ① Hero 替代版：大圖＋大標＋小標
-   使用方式：<header class="hero hero--image">
-   圖片放在 images/ 資料夾；--focus 可調整裁切時保留的焦點
-   ------------------------------------------------------------ */
 .hero--image {
   position: relative;
   justify-content: flex-end;
   align-items: flex-start;
   text-align: left;
   padding: 0;
-  background: var(--ink);
+  background: var(--bg);
   color: #fff;
   overflow: hidden;
 }
@@ -146,7 +256,8 @@ a {
   margin: 0;
 }
 
-.hero-media img {
+.hero-media img,
+.hero-media video {
   display: block;
   width: 100%;
   height: 100%;
@@ -154,15 +265,6 @@ a {
   object-position: var(--focus, center);
 }
 
-.hero-media video{
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: var(--focus, center);
-}
-
-/* 下方漸層：讓白色文字在任何圖片上都讀得清楚 */
 .hero--image::after {
   content: "";
   position: absolute;
@@ -208,7 +310,6 @@ a {
   color: rgba(255, 255, 255, 0.8);
 }
 
-/* 圖片來源標示 */
 .hero-credit {
   position: absolute;
   right: 16px;
@@ -230,10 +331,15 @@ a {
 }
 
 /* ============================================================
-   ② ⑥ ⑦ 一般文字區塊
+   ② ⑥ ⑦ 一般文字區塊＋保留六角形蜂巢底紋
    ============================================================ */
 .block {
+  position: relative;
   padding: clamp(64px, 10vw, 120px) 20px;
+}
+
+.block--decorated {
+  overflow: hidden;
 }
 
 .block--alt {
@@ -241,8 +347,46 @@ a {
 }
 
 .block-inner {
+  position: relative;
+  z-index: 1;
   max-width: var(--max-text);
   margin: 0 auto;
+}
+
+/* 保留：邊角六角形蜂巢底紋 */
+.hex-bg {
+  position: absolute;
+  width: clamp(170px, 22vw, 280px);
+  height: auto;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.1;
+  -webkit-mask-image: radial-gradient(circle at center, #000 35%, transparent 78%);
+  mask-image: radial-gradient(circle at center, #000 35%, transparent 78%);
+}
+
+.hex-bg--top-right {
+  top: 24px;
+  right: clamp(8px, 4vw, 64px);
+}
+
+.hex-bg--bottom-left {
+  bottom: 20px;
+  left: clamp(8px, 4vw, 64px);
+}
+
+.hex-bg--relight .relight-cell {
+  fill: transparent;
+  transition: fill 0.9s ease, opacity 0.9s ease;
+}
+
+body[data-stage="conclusion"] .hex-bg--relight {
+  opacity: 0.18;
+  transition: opacity 0.9s ease;
+}
+
+body[data-stage="conclusion"] .hex-bg--relight .relight-cell--glow {
+  fill: rgba(255, 191, 50, 0.35);
 }
 
 .takeaway {
@@ -254,22 +398,74 @@ a {
   margin: 0.4em 0 1.4em;
 }
 
+/* 結論兩張行動卡：桌機左右並排（含外框、底色與標題黃色） */
 .next-steps {
-  list-style: none;
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  align-items: stretch;
+  list-style: none;
+  padding: 0;
+  margin-top: 28px;
 }
 
-.next-steps li {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px 20px;
+.next-steps > .action-card {
+  margin: 0;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 22px;
+  background: rgba(255, 240, 214, 0.03);
+  border: 1px solid rgba(237, 233, 227, 0.55);
+  border-radius: 12px;
+  transition: border-color 0.22s ease, background-color 0.22s ease;
 }
 
-.next-steps strong {
+.next-steps > .action-card:hover {
+  border-color: rgba(255, 191, 50, 0.75);
+  background: rgba(255, 191, 50, 0.05);
+}
+
+.next-steps .action-card__icon {
+  margin: 0;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.next-steps .action-card__body {
+  min-width: 0;
+}
+
+.next-steps .action-card__body strong {
   display: block;
-  color: var(--accent);
+  margin-bottom: 6px;
+  color: #ffbf32;
+  font-weight: 700;
+}
+
+.next-steps .action-card__body p {
+  margin: 0;
+  color: #ede9e3;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+/* 手機版恢復上下排列（圖左文右） */
+@media (max-width: 640px) {
+  .next-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .next-steps > .action-card {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px;
+  }
 }
 
 .sources {
@@ -307,7 +503,6 @@ a {
   padding: 0 24px;
 }
 
-/* 固定的圖表區 */
 .graphic {
   position: sticky;
   top: 0;
@@ -320,37 +515,146 @@ a {
   gap: 16px;
 }
 
-/* 進度指示 */
-.progress {
+.graphic-header {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   flex-wrap: wrap;
-  gap: 8px;
 }
 
-.progress-dot {
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
+.progress--hex {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.progress--hex .progress-dot {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
   color: var(--ink-soft);
-  background: var(--bg-alt);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 4px 14px;
+  font-family: inherit;
   cursor: pointer;
-  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
 }
 
-.progress-dot:hover {
-  border-color: var(--ink-soft);
+.step-hex {
+  position: relative;
+  width: 32px;
+  height: 34px;
+  display: grid;
+  place-items: center;
 }
 
-.progress-dot.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+.step-hex svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-/* 三張圖疊在同一個位置，只顯示目前這一張 */
+.step-hex polygon {
+  fill: transparent;
+  stroke: rgba(255, 191, 50, 0.45);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  transition: fill 0.3s ease, stroke 0.3s ease, stroke-dasharray 0.3s ease;
+}
+
+.step-num {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease;
+}
+
+.step-text {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgba(237, 233, 227, 0.65);
+  transition: color 0.3s ease;
+}
+
+/* 滑過未選取的六角形 */
+.progress--hex .progress-dot:hover .step-hex polygon {
+  stroke: var(--accent);
+}
+
+.progress--hex .progress-dot:hover .step-text {
+  color: var(--ink);
+}
+
+/* 目前啟用狀態：填滿蜂蜜金＋深黑數字 */
+.progress--hex .progress-dot.is-active {
+  background: transparent;
+  border: none;
+}
+
+.progress--hex .progress-dot.is-active .step-hex polygon {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-dasharray: none;
+}
+
+.progress--hex .progress-dot.is-active .step-num {
+  color: #181310;
+}
+
+.progress--hex .progress-dot.is-active .step-text {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* 連接線：收緊間距並改為極細實線，避免雙重虛線顯得鬆散 */
+.progress-line {
+  width: 16px;
+  height: 0;
+  margin: 16.5px 2px 0;
+  border-top: 1px solid rgba(255, 191, 50, 0.32);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .progress--hex .progress-dot {
+    padding: 0;
+    gap: 4px;
+  }
+
+  .step-text {
+    font-size: 12px;
+  }
+
+  .progress-line {
+    width: 12px;
+    margin: 16.5px 2px 0;
+  }
+}
+
+.colony-pulse {
+  opacity: 0.9;
+}
+
+.pulse-hex {
+  fill: rgba(255, 191, 50, 0.78);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  transition: fill 0.55s ease, stroke-opacity 0.55s ease;
+}
+
+.pulse-hex.is-faded {
+  fill: transparent;
+  stroke-dasharray: 2.5 2.5;
+  stroke-opacity: 0.42;
+}
+
 .graphic-stack {
   display: grid;
 }
@@ -360,15 +664,16 @@ a {
   transition: opacity 0.5s ease, visibility 0.5s ease;
 }
 
-/* 有 JS 時才隱藏非目前的圖；JS 沒載入時三張圖會依序排列 */
 .js .chart-slot {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
 }
 
 .js .chart-slot.is-active {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .chart-kicker {
@@ -378,13 +683,14 @@ a {
   margin-bottom: 8px;
 }
 
-/* 圖表外框：預設 4:3，可用 style="--ratio: 16 / 9" 調整 */
+/* 圖表外框：完全去框、透明融入原本背景 */
 .chart-frame {
   position: relative;
   width: 100%;
   aspect-ratio: var(--ratio, 4 / 3);
   max-height: 70vh;
   background: var(--bg);
+  border: none;
   border-radius: var(--radius);
   overflow: hidden;
 }
@@ -397,9 +703,101 @@ a {
   border: 0;
 }
 
-/* 高度自動（Datawrapper 用）：外框不固定比例，高度跟著圖表實際高度
-   使用方式：class="chart-frame chart-frame--auto"
-   初始高度 400px，圖表載入後由 js/main.js 依 Datawrapper 回傳的高度調整 */
+/* Q1：去框呈現 27.3% ＋ 100 格六角形蜂巢圖 */
+.chart-frame--hex {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 2.2vh, 22px);
+  padding: 12px 0;
+  background: var(--bg);
+  border: none;
+}
+
+.hex-kpi {
+  text-align: center;
+}
+
+.chart-frame--hex .hero-number {
+  font-size: clamp(48px, 6.5vw, 80px);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-unit {
+  font-size: 0.56em;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.chart-subtitle {
+  font-size: clamp(14px, 1.4vw, 16px);
+  color: var(--ink-soft);
+  margin-top: 8px;
+}
+
+.hex-waffle-wrap {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.hex-waffle {
+  width: 100%;
+  max-height: 36vh;
+  height: auto;
+  display: block;
+}
+
+.waffle-cell {
+  fill: #2c241d;
+  stroke: rgba(255, 240, 214, 0.14);
+  stroke-width: 1;
+}
+
+.waffle-cell--active {
+  fill: var(--accent);
+  stroke: rgba(24, 19, 16, 0.55);
+}
+
+.waffle-cell--partial {
+  fill: url(#hex-partial-fill);
+  stroke: rgba(255, 191, 50, 0.65);
+}
+
+.hex-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.hex-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hex-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 11px;
+  background: #2c241d;
+  border: 1px solid rgba(255, 240, 214, 0.25);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+
+.hex-swatch--active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 .chart-frame--auto {
   aspect-ratio: auto;
   max-height: none;
@@ -408,42 +806,6 @@ a {
 .chart-frame--auto iframe {
   position: static;
   height: 400px;
-}
-
-/* 還沒放圖表時（src 仍是 about:blank）顯示提示框 */
-.chart-placeholder {
-  display: none;
-  position: absolute;
-  inset: 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-  padding: 24px;
-  border: 2px dashed var(--line);
-  border-radius: var(--radius);
-  background: var(--bg-alt);
-  color: var(--ink-soft);
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.chart-frame iframe[src="about:blank"] + .chart-placeholder {
-  display: flex;
-}
-
-.chart-placeholder strong {
-  font-size: 18px;
-  color: var(--ink);
-}
-
-.chart-placeholder code {
-  font-size: 13px;
-  background: var(--bg);
-  border-radius: 4px;
-  padding: 2px 8px;
-  word-break: break-all;
 }
 
 .chart-note {
@@ -492,6 +854,10 @@ a {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 32px;
   }
+
+  .colony-pulse {
+    display: none;
+  }
 }
 
 /* ============================================================
@@ -531,6 +897,38 @@ a {
     max-height: 45svh;
   }
 
+  .chart-frame--hex {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 0;
+  }
+
+  .hex-kpi {
+    text-align: left;
+    flex: 0 0 42%;
+  }
+
+  .chart-frame--hex .hero-number {
+    font-size: 38px;
+  }
+
+  .chart-subtitle {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .hex-waffle-wrap {
+    flex: 1;
+    max-width: 190px;
+    gap: 6px;
+  }
+
+  .hex-legend {
+    font-size: 11px;
+    gap: 8px;
+  }
+
   .chart-frame--auto {
     max-height: none;
   }
@@ -559,6 +957,11 @@ a {
   .js .step:not(.is-active) .step-card {
     opacity: 0.55;
   }
+
+  .action-card {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
 }
 
 /* ============================================================
@@ -574,5 +977,1321 @@ a {
 
   html {
     scroll-behavior: auto;
+  }
+
+  .bee-trail-canvas,
+  .cursor-bee {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+   Q2 互動式季度對照圖（無外框、沿用原版字體與配色、支援 RWD）
+   ============================================================ */
+.chart-frame--q2 {
+  aspect-ratio: auto;
+  max-height: none;
+  overflow: visible;
+  background: var(--bg);
+  border: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.q2-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: rgba(237, 233, 227, 0.72);
+}
+
+.q2-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.q2-line-key {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+}
+
+.q2-line-key--qavg {
+  border-top: 2.5px solid #f5efe6;
+}
+
+.q2-line-key--bg {
+  border-top: 1.5px solid rgba(237, 233, 227, 0.3);
+}
+
+.q2-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.q2-year-btn {
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(237, 233, 227, 0.6);
+  background: transparent;
+  border: 1px solid rgba(255, 240, 214, 0.14);
+  border-radius: 999px;
+  padding: 2px 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+
+.q2-year-btn:hover {
+  color: var(--ink);
+  border-color: rgba(255, 240, 214, 0.42);
+}
+
+.q2-year-btn.is-active {
+  color: var(--ink);
+  background: rgba(255, 240, 214, 0.08);
+  border-color: var(--year-color, var(--accent));
+}
+
+.q2-year-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 240, 214, 0.25);
+  transition: background-color 0.2s;
+}
+
+.q2-year-btn.is-active .q2-year-dot {
+  background: var(--year-color, var(--accent));
+}
+
+.q2-chart-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(270px, 44vh, 370px);
+  margin-top: 6px;
+}
+
+.q2-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.q2-tooltip {
+  position: absolute;
+  top: 10px;
+  z-index: 20;
+  min-width: 195px;
+  max-width: min(260px, calc(100% - 12px));
+  background: rgba(31, 24, 20, 0.96);
+  border: 1px solid rgba(255, 191, 50, 0.35);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.q2-tt-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 240, 214, 0.14);
+}
+
+.q2-tt-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 3px 0;
+}
+
+.q2-tt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.q2-tt-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.q2-tt-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.q2-tt-swatch--line {
+  width: 11px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.q2-tt-sub {
+  font-size: 11px;
+  color: rgba(237, 233, 227, 0.68);
+  padding-left: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.q2-tt-up {
+  color: #f28482;
+}
+
+.q2-tt-down {
+  color: #95d5b2;
+}
+
+.q2-tt-divider {
+  margin: 5px 0 3px;
+  border-top: 1px dashed rgba(255, 240, 214, 0.14);
+}
+
+.q2-footnote {
+  font-size: 12px;
+  color: rgba(237, 233, 227, 0.6);
+  line-height: 1.5;
+}
+
+@media (max-width: 767px) {
+  .chart-frame--q2 {
+    gap: 8px;
+  }
+
+  .q2-chart-wrap {
+    height: 230px;
+  }
+
+  .q2-years {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .q2-year-btn {
+    flex-shrink: 0;
+  }
+
+  .q2-tooltip {
+    min-width: 180px;
+    font-size: 11.5px;
+    padding: 8px 10px;
+  }
+
+  .q2-footnote {
+    display: none;
+  }
+}
+
+/* ============================================================
+   Q1 互動式健康壓力比例圓圖（支援複選比較，瓦蟎常駐顯示比例）
+   ============================================================ */
+.chart-frame--q1 {
+  aspect-ratio: auto;
+  max-height: none;
+  overflow: visible;
+  background: var(--bg);
+  border: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.q1-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.q1-subtitle {
+  font-size: 12px;
+  color: rgba(237, 233, 227, 0.72);
+  letter-spacing: 0.02em;
+}
+
+.q1-chart-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.q1-stage {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  aspect-ratio: 520 / 380;
+}
+
+.q1-node-wrap {
+  position: absolute;
+  left: var(--q1-x);
+  top: var(--q1-y);
+  width: var(--q1-size);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  z-index: 1;
+}
+
+.q1-node-wrap.is-hero {
+  z-index: 2;
+}
+
+.q1-stage.has-active .q1-node-wrap:not(.is-selected):not(.is-hovered) {
+  opacity: 0.34;
+}
+
+.q1-node-wrap.is-selected {
+  z-index: 8;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.q1-node-wrap.is-hovered {
+  z-index: 10;
+  transform: translate(-50%, -50%) scale(1.07);
+}
+
+.q1-node-float {
+  width: 100%;
+  height: 100%;
+  animation: q1-float var(--q1-dur, 5.2s) ease-in-out var(--q1-delay, 0s) infinite;
+}
+
+.q1-node-wrap.is-selected .q1-node-float,
+.q1-node-wrap.is-hovered .q1-node-float,
+.q1-stage:hover .q1-node-float {
+  animation-play-state: paused;
+}
+
+@keyframes q1-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.q1-node {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--q1-stroke);
+  background: var(--q1-fill);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  transition: background-color 0.25s ease, border-color 0.25s ease, border-width 0.2s ease, box-shadow 0.28s ease;
+}
+
+.q1-node-wrap.is-hero .q1-node {
+  border-width: 2.2px;
+  box-shadow: 0 0 28px rgba(255, 191, 50, 0.16);
+}
+
+.q1-node-wrap.is-selected .q1-node,
+.q1-node-wrap.is-hovered .q1-node {
+  background: var(--q1-fill-active);
+  border-color: var(--q1-accent);
+  border-width: 2.5px;
+  box-shadow: 0 0 26px var(--q1-glow);
+}
+
+.q1-node:focus-visible {
+  filter: brightness(1.16);
+}
+
+/* 複選已鎖定時右上角的打勾標記（貼齊圓周 45°） */
+.q1-check {
+  position: absolute;
+  left: 85.35%;
+  top: 14.65%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--q1-accent);
+  color: #181310;
+  border: 2px solid var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.q1-check svg {
+  width: 10px;
+  height: 10px;
+  display: block;
+}
+
+.q1-node-wrap.is-selected .q1-check {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+.q1-node-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+  padding: 8%;
+  pointer-events: none;
+  line-height: 1.18;
+}
+
+.q1-icon {
+  color: var(--q1-accent);
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.q1-node-wrap.is-hero .q1-icon {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 2px;
+}
+
+.q1-node-wrap:not(.is-hero) .q1-icon {
+  width: clamp(19px, 3.2vw, 24px);
+  height: clamp(19px, 3.2vw, 24px);
+}
+
+.q1-node-wrap.is-selected .q1-icon,
+.q1-node-wrap.is-hovered .q1-icon {
+  transform: scale(1.06);
+}
+
+.q1-label {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.q1-node-wrap.is-hero .q1-label {
+  font-size: clamp(16px, 2.2vw, 20px);
+  letter-spacing: 0.04em;
+}
+
+.q1-node-wrap:not(.is-hero) .q1-label {
+  font-size: clamp(10.5px, 1.25vw, 12px);
+}
+
+/* 瓦蟎常駐顯示比例；其餘項目於選取或懸停時浮現 */
+.q1-pct-peek {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--q1-accent);
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.22s ease, transform 0.22s ease, max-height 0.22s ease;
+}
+
+.q1-node-wrap.is-hero .q1-pct-peek {
+  font-size: clamp(20px, 2.5vw, 26px);
+  opacity: 1;
+  max-height: 36px;
+  transform: none;
+  margin-top: 2px;
+}
+
+.q1-node-wrap:not(.is-hero) .q1-pct-peek {
+  font-size: clamp(10.5px, 1.15vw, 12px);
+}
+
+.q1-node-wrap.is-selected .q1-pct-peek,
+.q1-node-wrap.is-hovered .q1-pct-peek {
+  opacity: 1;
+  max-height: 36px;
+  transform: translateY(0);
+}
+
+/* 懸停預覽 Tooltip（桌機滑鼠指向未選取圓時顯示） */
+.q1-tooltip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 30;
+  width: 212px;
+  background: rgba(31, 24, 20, 0.96);
+  border: 1px solid rgba(255, 191, 50, 0.35);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.q1-tt-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 240, 214, 0.12);
+}
+
+.q1-tt-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.q1-tt-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.q1-tt-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.q1-tt-en {
+  font-size: 10.5px;
+  color: rgba(237, 233, 227, 0.55);
+}
+
+.q1-tt-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.q1-tt-value {
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.q1-tt-rank {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(237, 233, 227, 0.72);
+  background: rgba(255, 240, 214, 0.08);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.q1-tt-note {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: rgba(237, 233, 227, 0.72);
+}
+
+/* 複選比較面板（點擊 1 顆以上後固定顯示於圓圖下方） */
+.q1-selected-panel {
+  border-top: 1px dashed rgba(255, 240, 214, 0.14);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.q1-sel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: rgba(237, 233, 227, 0.68);
+}
+
+.q1-sel-clear {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(237, 233, 227, 0.72);
+  background: transparent;
+  border: 1px solid rgba(255, 240, 214, 0.18);
+  border-radius: 999px;
+  padding: 2px 9px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.q1-sel-clear:hover {
+  color: var(--ink);
+  border-color: rgba(255, 240, 214, 0.45);
+  background: rgba(255, 240, 214, 0.06);
+}
+
+.q1-sel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.q1-sel-card {
+  position: relative;
+  background: rgba(31, 24, 20, 0.9);
+  border: 1px solid var(--q1-stroke, rgba(255, 191, 50, 0.35));
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink-soft);
+}
+
+.q1-sel-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.q1-sel-name-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.q1-sel-icon {
+  width: 17px;
+  height: 17px;
+  color: var(--q1-accent);
+  flex-shrink: 0;
+}
+
+.q1-sel-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.q1-sel-remove {
+  font-family: inherit;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 240, 214, 0.08);
+  color: rgba(237, 233, 227, 0.68);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.q1-sel-remove:hover {
+  background: rgba(255, 240, 214, 0.18);
+  color: var(--ink);
+}
+
+.q1-sel-stats {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.q1-sel-val {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--q1-accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.q1-sel-rank {
+  font-size: 10.5px;
+  color: rgba(237, 233, 227, 0.68);
+  background: rgba(255, 240, 214, 0.08);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.q1-sel-note {
+  margin: 0;
+  font-size: 11px;
+  color: rgba(237, 233, 227, 0.68);
+  line-height: 1.4;
+}
+
+.q1-footnote {
+  font-size: 12px;
+  color: rgba(237, 233, 227, 0.6);
+  line-height: 1.5;
+}
+
+/* 手機排版：瓦蟎置頂大圓 ＋ 下方 5 顆格線，比較卡片接在下方 */
+@media (max-width: 520px) {
+  .q1-stage {
+    aspect-ratio: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 8px;
+    justify-items: center;
+    padding: 4px 0 8px;
+  }
+
+  .q1-node-wrap {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    max-width: 102px;
+  }
+
+  .q1-node-wrap.is-hero {
+    grid-column: 1 / -1;
+    max-width: 164px;
+    margin-bottom: 2px;
+  }
+
+  .q1-node-wrap.is-selected,
+  .q1-node-wrap.is-hovered {
+    transform: scale(1.04);
+  }
+
+  .q1-check {
+    width: 15px;
+    height: 15px;
+  }
+
+  .q1-check svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  .q1-node-wrap.is-hero .q1-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .q1-node-wrap:not(.is-hero) .q1-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .q1-node-wrap.is-hero .q1-label {
+    font-size: 16px;
+  }
+
+  .q1-node-wrap:not(.is-hero) .q1-label {
+    font-size: 11px;
+  }
+
+  .q1-node-wrap.is-hero .q1-pct-peek {
+    font-size: 21px;
+  }
+
+  .q1-pct-peek {
+    opacity: 0.9;
+    max-height: 30px;
+    transform: none;
+  }
+
+  .q1-tooltip {
+    display: none;
+  }
+
+  .q1-sel-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .q1-footnote {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q1-node-float {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Q3 互動式 CCD 比例圖（100 隻蜜蜂 Icon Array）
+   ============================================================ */
+.chart-frame--q3 {
+  aspect-ratio: auto;
+  max-height: none;
+  overflow: visible;
+  background: var(--bg);
+  border: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.q3-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.q3-subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(237, 233, 227, 0.72);
+  letter-spacing: 0.02em;
+}
+
+.q3-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.q3-stat-btn {
+  font-family: inherit;
+  text-align: left;
+  background: rgba(255, 240, 214, 0.03);
+  border: 1px solid rgba(255, 240, 214, 0.14);
+  border-radius: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink);
+  transition: border-color 0.22s ease, background-color 0.22s ease, opacity 0.22s ease, box-shadow 0.22s ease;
+}
+
+.q3-stat-btn:hover {
+  border-color: rgba(255, 240, 214, 0.36);
+}
+
+.q3-stat-btn--ccd.is-active {
+  background: rgba(255, 191, 50, 0.12);
+  border-color: rgba(255, 191, 50, 0.8);
+  box-shadow: 0 0 18px rgba(255, 191, 50, 0.18);
+}
+
+.q3-stat-btn--other.is-active {
+  background: rgba(237, 233, 227, 0.09);
+  border-color: rgba(237, 233, 227, 0.55);
+}
+
+.q3-stat-btn.is-dimmed {
+  opacity: 0.42;
+}
+
+.q3-stat-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.q3-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.q3-stat-btn--ccd .q3-swatch {
+  background: #ffbf32;
+}
+
+.q3-stat-btn--other .q3-swatch {
+  background: rgba(237, 233, 227, 0.38);
+}
+
+.q3-stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(237, 233, 227, 0.85);
+}
+
+.q3-stat-pct {
+  font-size: clamp(20px, 2.4vw, 25px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.q3-stat-btn--ccd .q3-stat-pct {
+  color: #ffbf32;
+}
+
+.q3-stat-btn--other .q3-stat-pct {
+  color: rgba(237, 233, 227, 0.82);
+}
+
+.q3-stat-sub {
+  font-size: 11px;
+  color: rgba(237, 233, 227, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.q3-chart-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* 10 × 10 = 100 隻蜜蜂網格 */
+.q3-bee-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(3px, 0.65vw, 6px);
+  width: 100%;
+  max-width: 470px;
+  margin: 0 auto;
+  padding: 4px 0;
+}
+
+.q3-bee-cell {
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  outline: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, filter 0.24s ease;
+}
+
+.q3-bee-cell svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.q3-bee-cell.is-ccd {
+  color: #ffbf32;
+  opacity: 0.25;
+  transform: scale(0.92);
+}
+
+.q3-bee-grid.is-revealed .q3-bee-cell.is-ccd,
+.q3-bee-grid.is-revealed .q3-bee-cell.is-partial {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: var(--q3-delay, 0ms);
+}
+
+.q3-bee-cell.is-other {
+  color: rgba(237, 233, 227, 0.26);
+}
+
+.q3-bee-cell.is-partial {
+  color: #ffbf32;
+  opacity: 0.35;
+  transform: scale(0.92);
+}
+
+.q3-bee-cell .q3-wing {
+  opacity: 0.62;
+}
+
+.q3-bee-cell .q3-stripe {
+  stroke: var(--bg, #181310);
+  stroke-opacity: 0.85;
+}
+
+.q3-bee-cell:hover,
+.q3-bee-cell:focus-visible {
+  transform: scale(1.2) !important;
+  transition-delay: 0ms !important;
+  z-index: 4;
+}
+
+.q3-bee-cell.is-ccd:hover,
+.q3-bee-cell.is-partial:hover {
+  filter: drop-shadow(0 0 8px rgba(255, 191, 50, 0.55));
+}
+
+.q3-bee-cell.is-other:hover {
+  color: rgba(237, 233, 227, 0.58);
+}
+
+/* 聚焦單一類別時淡化另一類 */
+.q3-bee-grid[data-focus="ccd"] .q3-bee-cell.is-other {
+  opacity: 0.18;
+}
+
+.q3-bee-grid[data-focus="ccd"] .q3-bee-cell.is-ccd,
+.q3-bee-grid[data-focus="ccd"] .q3-bee-cell.is-partial {
+  filter: drop-shadow(0 0 6px rgba(255, 191, 50, 0.36));
+}
+
+.q3-bee-grid[data-focus="other"] .q3-bee-cell.is-ccd {
+  opacity: 0.16;
+  filter: none;
+}
+
+.q3-bee-grid[data-focus="other"] .q3-bee-cell.is-other {
+  color: rgba(237, 233, 227, 0.56);
+}
+
+/* 底部 100% 細長比例條 */
+.q3-ratio-bar {
+  display: flex;
+  width: 100%;
+  max-width: 470px;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(237, 233, 227, 0.12);
+}
+
+.q3-ratio-seg {
+  display: block;
+  height: 100%;
+  transition: opacity 0.24s ease;
+}
+
+.q3-ratio-seg--ccd {
+  background: #ffbf32;
+}
+
+.q3-ratio-seg--other {
+  background: rgba(237, 233, 227, 0.28);
+}
+
+.q3-chart-wrap[data-focus="ccd"] + .q3-ratio-bar .q3-ratio-seg--other,
+.q3-chart-wrap[data-focus="other"] + .q3-ratio-bar .q3-ratio-seg--ccd {
+  opacity: 0.22;
+}
+
+/* Tooltip 詳情卡片 */
+.q3-tooltip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  width: 214px;
+  background: rgba(31, 24, 20, 0.96);
+  border: 1px solid rgba(255, 191, 50, 0.4);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.48;
+}
+
+.q3-tt-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  padding-bottom: 5px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 240, 214, 0.12);
+}
+
+.q3-tt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.q3-tt-pct {
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.q3-tt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(237, 233, 227, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+.q3-tt-note {
+  margin: 5px 0 0;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(255, 240, 214, 0.14);
+  font-size: 10.5px;
+  color: rgba(255, 214, 102, 0.9);
+}
+
+.q3-footnote {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(237, 233, 227, 0.6);
+  line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+  .q3-stat-btn {
+    padding: 7px 9px;
+  }
+
+  .q3-stat-sub {
+    font-size: 10px;
+  }
+
+  .q3-bee-grid {
+    gap: 2px;
+  }
+
+  .q3-tooltip {
+    position: static;
+    width: 100%;
+    margin-top: 8px;
+    box-shadow: none;
+  }
+
+  .q3-footnote {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q3-bee-cell.is-ccd,
+  .q3-bee-cell.is-partial {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ============================================================
+   RWD 總修正補丁：讓 Q1 / Q2 / Q3 隨螢幕寬度與高度等比例縮放
+   ============================================================ */
+
+/* 防止 Grid 內層被圖表最小寬度撐爆 */
+.graphic,
+.graphic-stack,
+.chart-slot {
+  min-width: 0;
+}
+
+/* ---------- Q1：改用容器寬度 cqw 縮放，並同步限制高度 ---------- */
+.q1-stage {
+  container-type: inline-size;
+  width: 100%;
+  max-width: min(520px, 60vh);
+  max-width: min(520px, 60svh);
+}
+
+/* 521px 以上（含平板雙欄與筆電矮螢幕）：圓內圖示與文字隨圓圖本身寬度縮放 */
+@media (min-width: 521px) {
+  .q1-node-wrap.is-hero .q1-icon {
+    width: clamp(24px, 8cqw, 42px);
+    height: clamp(24px, 8cqw, 42px);
+  }
+
+  .q1-node-wrap:not(.is-hero) .q1-icon {
+    width: clamp(13px, 4cqw, 24px);
+    height: clamp(13px, 4cqw, 24px);
+  }
+
+  .q1-node-wrap.is-hero .q1-label {
+    font-size: clamp(12px, 3.8cqw, 20px);
+  }
+
+  .q1-node-wrap:not(.is-hero) .q1-label {
+    font-size: clamp(9px, 2.25cqw, 12px);
+  }
+
+  .q1-node-wrap.is-hero .q1-pct-peek {
+    font-size: clamp(15px, 4.8cqw, 26px);
+  }
+
+  .q1-node-wrap:not(.is-hero) .q1-pct-peek {
+    font-size: clamp(8.5px, 2.1cqw, 12px);
+  }
+}
+
+/* ---------- Q2：改用比例高度，不再被 min-height 270px 卡死 ---------- */
+.q2-chart-wrap {
+  height: auto;
+  aspect-ratio: 16 / 10;
+  max-height: min(44vh, 360px);
+  max-height: min(44svh, 360px);
+}
+
+.q2-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Q3：正方形蜜蜂網格同時受限於寬度與螢幕高度 ---------- */
+.q3-bee-grid {
+  width: 100%;
+  max-width: min(440px, 46vh);
+  max-width: min(440px, 46svh);
+  gap: clamp(2px, 0.6vmin, 6px);
+}
+
+/* ---------- 平板雙欄（768–1023px）收斂細節 ---------- */
+@media (max-width: 1023px) {
+  .q1-tooltip,
+  .q3-tooltip {
+    width: 184px;
+    font-size: 11px;
+    padding: 9px 10px;
+  }
+
+.q2-years {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 0;
+    gap: 5px;
+  }
+
+  .q2-year-btn {
+    flex-shrink: 0;
+  }
+}
+
+/* ---------- 手機與窄視窗（767px 以下）：對齊主版面斷點 ---------- */
+@media (max-width: 767px) {
+  /* 隱藏未啟用的圖表，避免最高的隱藏圖表撐高上方 sticky 區域 */
+  .js .chart-slot:not(.is-active) {
+    display: none;
+  }
+
+  /* Q1（521–767px 仍維持等比例圓圖，並壓在手機可視高度內） */
+  .q1-stage {
+    max-width: min(380px, 42vh);
+    max-width: min(380px, 42svh);
+  }
+
+  /* 複選多張卡片時內部捲動，不把整個 sticky 區塊撐爆 */
+  .q1-sel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 112px;
+    overflow-y: auto;
+  }
+
+  .q1-tooltip {
+    display: none;
+  }
+
+  .q1-footnote {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  /* Q2 */
+  .q2-chart-wrap {
+    height: auto;
+    aspect-ratio: 16 / 10;
+    max-height: 34vh;
+    max-height: 34svh;
+  }
+
+  /* Q3 */
+  .q3-head {
+    gap: 6px;
+  }
+
+  .q3-subtitle {
+    font-size: 11px;
+  }
+
+  .q3-stat-btn {
+    padding: 6px 9px;
+  }
+
+  .q3-stat-pct {
+    font-size: 18px;
+  }
+
+  .q3-stat-sub {
+    font-size: 10px;
+  }
+
+  .q3-bee-grid {
+    max-width: min(240px, 30vh);
+    max-width: min(240px, 30svh);
+    gap: 2px;
+  }
+
+  .q3-tooltip {
+    position: static;
+    width: 100%;
+    margin-top: 6px;
+    box-shadow: none;
+  }
+
+  .q3-footnote {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+/* ---------- 520px 以下：Q1 格線收緊高度 ---------- */
+@media (max-width: 520px) {
+  .q1-stage {
+    max-width: 100%;
+    gap: 8px 6px;
+  }
+
+  .q1-node-wrap {
+    max-width: 82px;
+  }
+
+  .q1-node-wrap.is-hero {
+    max-width: 112px;
+  }
+
+  .q1-sel-grid {
+    grid-template-columns: 1fr;
   }
 }
