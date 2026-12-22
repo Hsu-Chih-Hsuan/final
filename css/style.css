@@ -677,7 +677,7 @@ body[data-stage="conclusion"] .hex-bg--relight .relight-cell--glow {
 }
 
 .chart-kicker {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--ink-soft);
   margin-bottom: 8px;
@@ -2293,5 +2293,46 @@ body[data-stage="conclusion"] .hex-bg--relight .relight-cell--glow {
 
   .q1-sel-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Q1–Q3 六角形進度條放大（依 32:34 原比例縮放） */
+.step-hex {
+  width: 48px;
+  height: 51px;
+}
+
+.step-num {
+  font-size: 16px;
+}
+
+.step-text {
+  font-size: 14px;
+}
+
+.progress-line {
+  width: 24px;
+  margin: 25px 4px 0; /* 對齊 51px 高度的正中央 */
+  border-top: 1.5px solid rgba(255, 191, 50, 0.35);
+}
+
+/* 手機版適度放大，避免擠壓圖表空間 */
+@media (max-width: 767px) {
+  .step-hex {
+    width: 40px;
+    height: 42.5px;
+  }
+
+  .step-num {
+    font-size: 14px;
+  }
+
+  .step-text {
+    font-size: 12.5px;
+  }
+
+  .progress-line {
+    width: 16px;
+    margin: 20.5px 3px 0;
   }
 }
