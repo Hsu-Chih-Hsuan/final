@@ -2336,3 +2336,78 @@ body[data-stage="conclusion"] .hex-bg--relight .relight-cell--glow {
     margin: 20.5px 3px 0;
   }
 }
+
+/* Q3 精簡版：僅以蜜蜂顏色圖例呈現，數值改由懸停或點擊蜜蜂顯示 */
+.q3-head {
+  gap: 8px;
+}
+
+.q3-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.q3-stat-btn {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 214, 0.16);
+  background: rgba(255, 240, 214, 0.03);
+}
+
+.q3-legend-bee {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.q3-stat-btn--ccd .q3-legend-bee {
+  color: #ffbf32;
+}
+
+.q3-stat-btn--other .q3-legend-bee {
+  color: rgba(237, 233, 227, 0.36);
+}
+
+.q3-stat-btn--other:hover .q3-legend-bee,
+.q3-stat-btn--other.is-active .q3-legend-bee {
+  color: rgba(237, 233, 227, 0.72);
+}
+
+.q3-stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(237, 233, 227, 0.88);
+  white-space: nowrap;
+}
+
+/* 拿掉上方大框後，讓蜜蜂陣列能適度放大 */
+.q3-bee-grid {
+  max-width: min(460px, 56vh);
+  max-width: min(460px, 56svh);
+}
+
+@media (max-width: 767px) {
+  .q3-legend {
+    gap: 8px;
+  }
+
+  .q3-stat-btn {
+    padding: 4px 10px;
+  }
+
+  .q3-stat-label {
+    font-size: 12px;
+  }
+
+  .q3-bee-grid {
+    max-width: min(290px, 38vh);
+    max-width: min(290px, 38svh);
+  }
+}

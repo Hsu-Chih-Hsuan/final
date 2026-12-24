@@ -180,7 +180,7 @@
               <div class="q1-selected-panel" id="q1-selected-panel" aria-live="polite" hidden></div>
 
               <p class="q1-footnote">
-                點擊圓形可複選比較（再點一次取消），懸停可快速預覽。單一蜂群可能同時受多種壓力影響，故總和不為 100%。
+                單一蜂群可能同時受多種壓力影響，故總和不為 100%。
               </p>
             </div>
 
@@ -209,7 +209,7 @@
               </div>
 
               <p class="q2-footnote" id="q2-footnote">
-                懸停或點擊季度可檢視詳細群數。背景細線為未選取年度；2019 年 Q2 資料缺漏（NA），Q2 平均以 10 年計算。
+                2019 年 Q2 資料缺漏（NA），因此Q2 平均以現有資料計算。
               </p>
             </div>
 
@@ -222,24 +222,46 @@
 
             <div class="chart-frame chart-frame--q3" id="q3-ccd-app">
               <div class="q3-head">
-                <p class="q3-subtitle">2015–2025 季均損失 374,957 群｜每 1 隻蜜蜂代表 1%</p>
+                <p class="q3-subtitle">每 1 隻蜜蜂代表 1%｜滑過或點擊蜜蜂檢視數值</p>
                 <div class="q3-legend" role="group" aria-label="篩選突顯類別">
                   <button type="button" class="q3-stat-btn q3-stat-btn--ccd" data-group="ccd" aria-pressed="false">
-                    <span class="q3-stat-top">
-                      <span class="q3-swatch" aria-hidden="true"></span>
-                      <span class="q3-stat-label">CCD 症狀</span>
-                    </span>
-                    <strong class="q3-stat-pct" id="q3-ccd-pct">—</strong>
-                    <span class="q3-stat-sub" id="q3-ccd-avg">—</span>
+                    <svg class="q3-legend-bee" viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
+                      <g fill="currentColor">
+                        <ellipse cx="10.2" cy="14.5" rx="6.2" ry="3.3" transform="rotate(-28 10.2 14.5)" opacity="0.62"/>
+                        <ellipse cx="21.8" cy="14.5" rx="6.2" ry="3.3" transform="rotate(28 21.8 14.5)" opacity="0.62"/>
+                        <path d="M14.1 8.2C12.8 5.5 11 4.6 9.8 4.4M17.9 8.2C19.2 5.5 21 4.6 22.2 4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="16" cy="9.6" r="2.7"/>
+                        <ellipse cx="16" cy="14.2" rx="3.8" ry="2.8"/>
+                        <ellipse cx="16" cy="21.6" rx="4.6" ry="6"/>
+                        <path d="M16 27.4V29.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </g>
+                      <g fill="none" stroke="var(--bg, #181310)" stroke-opacity="0.85" stroke-linecap="round">
+                        <path d="M11.6 19.6Q16 20.6 20.4 19.6" stroke-width="1.6"/>
+                        <path d="M11.8 22.8Q16 23.8 20.2 22.8" stroke-width="1.6"/>
+                        <path d="M13.2 25.7Q16 26.4 18.8 25.7" stroke-width="1.4"/>
+                      </g>
+                    </svg>
+                    <span class="q3-stat-label">CCD 症狀</span>
                   </button>
 
                   <button type="button" class="q3-stat-btn q3-stat-btn--other" data-group="other" aria-pressed="false">
-                    <span class="q3-stat-top">
-                      <span class="q3-swatch" aria-hidden="true"></span>
-                      <span class="q3-stat-label">其他原因損失</span>
-                    </span>
-                    <strong class="q3-stat-pct" id="q3-other-pct">—</strong>
-                    <span class="q3-stat-sub" id="q3-other-avg">—</span>
+                    <svg class="q3-legend-bee" viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
+                      <g fill="currentColor">
+                        <ellipse cx="10.2" cy="14.5" rx="6.2" ry="3.3" transform="rotate(-28 10.2 14.5)" opacity="0.62"/>
+                        <ellipse cx="21.8" cy="14.5" rx="6.2" ry="3.3" transform="rotate(28 21.8 14.5)" opacity="0.62"/>
+                        <path d="M14.1 8.2C12.8 5.5 11 4.6 9.8 4.4M17.9 8.2C19.2 5.5 21 4.6 22.2 4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="16" cy="9.6" r="2.7"/>
+                        <ellipse cx="16" cy="14.2" rx="3.8" ry="2.8"/>
+                        <ellipse cx="16" cy="21.6" rx="4.6" ry="6"/>
+                        <path d="M16 27.4V29.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </g>
+                      <g fill="none" stroke="var(--bg, #181310)" stroke-opacity="0.85" stroke-linecap="round">
+                        <path d="M11.6 19.6Q16 20.6 20.4 19.6" stroke-width="1.6"/>
+                        <path d="M11.8 22.8Q16 23.8 20.2 22.8" stroke-width="1.6"/>
+                        <path d="M13.2 25.7Q16 26.4 18.8 25.7" stroke-width="1.4"/>
+                      </g>
+                    </svg>
+                    <span class="q3-stat-label">其他原因損失</span>
                   </button>
                 </div>
               </div>
@@ -248,10 +270,6 @@
                 <div class="q3-bee-grid" id="q3-bee-grid" role="img" aria-label="100 隻蜜蜂比例圖：CCD 占 21.66%，其他原因占 78.34%"></div>
                 <div class="q3-tooltip" id="q3-tooltip" role="status" aria-live="polite" hidden></div>
               </div>
-
-              <p class="q3-footnote">
-                懸停或點擊上方標籤與蜜蜂可查看詳細數值；第 22 隻依比例切色（統計涵蓋 43 季，不含 2019 Q2 缺漏）。
-              </p>
             </div>
 
             <p class="chart-note">資料來源：USDA NASS〈Honey Bee Colonies〉，2015–2025。</p>
@@ -270,9 +288,7 @@
 
             <h2>瓦蟎是蜂群面臨的重要威脅</h2>
 
-            <p>
-              從六大健康壓力來看，瓦蟎（Varroa mites）最為棘手：牠會直接寄生並吸食蜜蜂體液、傳播病毒，大幅削弱蜂群的抵抗力。
-            </p>
+            
 
             <p>
               以 2025 年四季平均計算，全美有 25.6% 的管理蜂群受到瓦蟎影響，遠高於其他害蟲、農藥暴露與疾病等風險——雖然健康壓力不等於直接死亡率，卻是蜂群走向崩潰的重要推手。
@@ -311,7 +327,7 @@
             <h2>蜂群損失，不全然是 CCD</h2>
 
             <p>
-              蜂群崩壞症候群（Colony Collapse Disorder，簡稱 CCD）是一種受到關注的蜂群異常現象，主要特徵為成年工蜂大量消失，蜂巢內仍留有蜂王、幼蟲與食物。
+              蜂群崩壞症候群（Colony Collapse Disorder，簡稱 CCD）主要特徵為成年工蜂大量消失，蜂巢內仍留有蜂王、幼蟲與食物。
             </p>
 
             <p>
