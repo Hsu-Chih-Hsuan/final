@@ -2450,3 +2450,101 @@ body[data-stage="conclusion"] .hex-bg--relight .relight-cell--glow {
   background: rgba(255, 255, 255, 0.99); /* 等同 #ffffff */
   color: #181310; /* 想改純黑可換成 #000000 */
 }
+
+/* ============================================================
+   Q3 改為兩大族群互動（CCD 損失 vs. 總損失），取消單隻放大
+   ============================================================ */
+
+/* 圖例按鈕：總損失狀態 */
+.q3-stat-btn--total .q3-legend-bee {
+  color: rgba(237, 233, 227, 0.55);
+}
+
+.q3-stat-btn--total:hover,
+.q3-stat-btn--total.is-active {
+  background: rgba(237, 233, 227, 0.09);
+  border-color: rgba(237, 233, 227, 0.62);
+}
+
+.q3-stat-btn--total:hover .q3-legend-bee,
+.q3-stat-btn--total.is-active .q3-legend-bee {
+  color: #ede9e3;
+}
+
+/* 預留 1px 透明外框，切換「總損失」時版面不抖動 */
+.q3-bee-grid {
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: border-color 0.22s ease, background-color 0.22s ease;
+}
+
+/* 完全取消單隻蜜蜂 hover 放大與單隻變色 */
+.q3-bee-cell:hover,
+.q3-bee-cell:focus-visible {
+  transform: none !important;
+  transition-delay: 0ms !important;
+  z-index: auto;
+}
+
+.q3-bee-cell.is-ccd:hover,
+.q3-bee-cell.is-partial:hover {
+  filter: none;
+}
+
+.q3-bee-cell.is-other:hover {
+  color: rgba(237, 233, 227, 0.26);
+}
+
+/* 切換族群時取消進場的逐隻延遲，讓整群同時變化 */
+.q3-bee-grid[data-focus] .q3-bee-cell {
+  transition-delay: 0ms !important;
+}
+
+/* 族群 1：CCD 損失（前 21 隻 + 切色第 22 隻一起發亮，其餘淡化） */
+.q3-bee-grid[data-focus="ccd"] .q3-bee-cell.is-ccd,
+.q3-bee-grid[data-focus="ccd"] .q3-bee-cell.is-partial {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(255, 191, 50, 0.52));
+}
+
+.q3-bee-grid[data-focus="ccd"] .q3-bee-cell.is-other {
+  opacity: 0.14;
+  color: rgba(237, 233, 227, 0.26);
+  filter: none;
+}
+
+/* 族群 2：總損失（全部 100 隻同步亮起＋淡淡外框） */
+.q3-bee-grid[data-focus="total"] {
+  border-color: rgba(237, 233, 227, 0.34);
+  background: rgba(255, 240, 214, 0.03);
+}
+
+.q3-bee-grid[data-focus="total"] .q3-bee-cell.is-ccd,
+.q3-bee-grid[data-focus="total"] .q3-bee-cell.is-partial {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px rgba(255, 191, 50, 0.28));
+}
+
+.q3-bee-grid[data-focus="total"] .q3-bee-cell.is-other {
+  opacity: 1;
+  color: rgba(237, 233, 227, 0.62);
+  filter: drop-shadow(0 0 4px rgba(237, 233, 227, 0.14));
+}
+
+/* 移除「總損失」外層的白色框線與微亮底色 */
+.q3-bee-grid[data-focus="total"] {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* 清除原本可能衝突的舊版 data-focus="other" 規則後無影響，並保留手機端卡片下置 */
+@media (max-width: 767px) {
+  .q3-tooltip {
+    position: static;
+    width: 100%;
+    margin-top: 8px;
+    box-shadow: none;
+  }
+}

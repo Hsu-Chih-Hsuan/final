@@ -1430,19 +1430,13 @@
   }
 
   /* ------------------------------------------------------------
-     8. Q3 互動式 CCD 比例圖（2015–2025，100 隻蜜蜂 Icon Array）
+     8. Q3 互動式 CCD 比例圖（2015–2025，兩大族群：CCD 損失／總損失）
      ------------------------------------------------------------ */
   function initQ3CCD() {
     const app = document.getElementById('q3-ccd-app');
     const wrap = document.getElementById('q3-chart-wrap');
     const grid = document.getElementById('q3-bee-grid');
     const tooltip = document.getElementById('q3-tooltip');
-    const ccdPctEl = document.getElementById('q3-ccd-pct');
-    const ccdAvgEl = document.getElementById('q3-ccd-avg');
-    const otherPctEl = document.getElementById('q3-other-pct');
-    const otherAvgEl = document.getElementById('q3-other-avg');
-    const barCcd = document.getElementById('q3-bar-ccd');
-    const barOther = document.getElementById('q3-bar-other');
     if (!app || !wrap || !grid || !tooltip) return;
 
     // 2015–2025 季度 [Lost colonies, CCD lost]（來源：Q3 CCD，2019 Q2 為 NA）
@@ -1460,7 +1454,6 @@
       [328500, 114680], [302100, 53710],  [327840, 72290],  [347100, 103070]  // 2025
     ];
 
-    // 核算 43 季總量、季平均與占比
     let totalLost = 0;
     let totalCcd = 0;
     let quarters = 0;
@@ -1471,10 +1464,9 @@
       quarters++;
     });
 
-    const totalOther = totalLost - totalCcd;
     const avgLost = Math.round(totalLost / quarters);
     const avgCcd = Math.round(totalCcd / quarters);
-    const avgOther = avgLost - avgCcd; // 確保顯示值相加等於 374,957
+    const avgOther = avgLost - avgCcd;
     const ccdPct = (totalCcd / totalLost) * 100;
     const otherPct = 100 - ccdPct;
     const fullCcdBees = Math.floor(ccdPct);
@@ -1484,16 +1476,9 @@
       return Math.round(n).toLocaleString('en-US');
     }
 
-    if (ccdPctEl) ccdPctEl.textContent = ccdPct.toFixed(2) + '%';
-    if (ccdAvgEl) ccdAvgEl.textContent = '季均 ' + fmtNum(avgCcd) + ' 群';
-    if (otherPctEl) otherPctEl.textContent = otherPct.toFixed(2) + '%';
-    if (otherAvgEl) otherAvgEl.textContent = '季均 ' + fmtNum(avgOther) + ' 群';
-    if (barCcd) barCcd.style.width = ccdPct.toFixed(2) + '%';
-    if (barOther) barOther.style.width = otherPct.toFixed(2) + '%';
-
     grid.setAttribute(
       'aria-label',
-      '100 隻蜜蜂比例圖：CCD 占 ' + ccdPct.toFixed(2) + '%（季均 ' + fmtNum(avgCcd) + ' 群），其他原因占 ' + otherPct.toFixed(2) + '%（季均 ' + fmtNum(avgOther) + ' 群）'
+      '100 隻蜜蜂比例圖：CCD 損失占 ' + ccdPct.toFixed(2) + '%（季均 ' + fmtNum(avgCcd) + ' 群），總損失季均 ' + fmtNum(avgLost) + ' 群'
     );
 
     // 極簡俯視蜜蜂 SVG 幾何（水平主體範圍約 x: 4.5 ～ 27.5，寬度 23）
@@ -1516,25 +1501,131 @@
       );
     }
 
-    // 產生 100 隻蜜蜂
     const splitWidth = 4.5 + 23.0 * partialFrac;
-    let focusGroup = null;
-    let activeCell = null;
+    const statBtns = Array.from(app.querySelectorAll('.q3-stat-btn'));
 
+    // 狀態：滑鼠懸停預覽 vs. 點擊鎖定
+    let hoverGroup = null;
+    let lockedGroup = null;
+    let renderedTipGroup = null;
+
+    function renderTooltip(group) {
+      if (!group) {
+        renderedTipGroup = null;
+        tooltip.hidden = true;
+        return;
+      }
+
+      if (renderedTipGroup !== group) {
+        renderedTipGroup = group;
+        const isCcd = group === 'ccd';
+        const dotColor = isCcd ? '#ffbf32' : '#ede9e3';
+
+        tooltip.style.borderColor = isCcd
+          ? 'rgba(255, 191, 50, 0.55)'
+          : 'rgba(237, 233, 227, 0.42)';
+
+        if (isCcd) {
+          tooltip.innerHTML =
+            '<div class="q3-tt-title">' +
+            '<span class="q3-tt-dot" style="background:' + dotColor + '"></span>' +
+            '<span>CCD 損失</span>' +
+            '</div>' +
+            '<div class="q3-tt-pct" style="color:#ffbf32">' + ccdPct.toFixed(2) + '%</div>' +
+            '<div class="q3-tt-row"><span>季均損失</span><span>' + fmtNum(avgCcd) + ' 群</span></div>' +
+            '<div class="q3-tt-row"><span>11 年合計（' + quarters + ' 季）</span><span>' + fmtNum(totalCcd) + ' 群</span></div>';
+        } else {
+          tooltip.innerHTML =
+            '<div class="q3-tt-title">' +
+            '<span class="q3-tt-dot" style="background:' + dotColor + '"></span>' +
+            '<span>總損失</span>' +
+            '</div>' +
+            '<div class="q3-tt-pct" style="color:#ede9e3">100%</div>' +
+            '<div class="q3-tt-row"><span>季均總損失</span><span>' + fmtNum(avgLost) + ' 群</span></div>' +
+            '<div class="q3-tt-row"><span>11 年合計（' + quarters + ' 季）</span><span>' + fmtNum(totalLost) + ' 群</span></div>';
+        }
+      }
+
+      tooltip.hidden = false;
+      positionTooltip(group);
+    }
+
+    function positionTooltip(group) {
+      if (window.matchMedia('(max-width: 767px)').matches) {
+        tooltip.style.left = '';
+        tooltip.style.top = '';
+        return;
+      }
+
+      const wrapRect = wrap.getBoundingClientRect();
+      const gridRect = grid.getBoundingClientRect();
+      const tipW = tooltip.offsetWidth || 214;
+      const tipH = tooltip.offsetHeight || 130;
+
+      // 優先放在蜜蜂網格兩側留白處；空間不夠時貼近右側或左上角
+      const rightSpace = wrapRect.right - gridRect.right;
+      const leftSpace = gridRect.left - wrapRect.left;
+
+      let leftPx;
+      if (group === 'ccd' && leftSpace >= tipW + 12) {
+        leftPx = gridRect.left - wrapRect.left - tipW - 12;
+      } else if (rightSpace >= tipW + 12) {
+        leftPx = gridRect.right - wrapRect.left + 12;
+      } else if (leftSpace >= tipW + 12) {
+        leftPx = gridRect.left - wrapRect.left - tipW - 12;
+      } else {
+        leftPx = Math.max(4, wrapRect.width - tipW - 4);
+      }
+
+      const topPx = group === 'ccd'
+        ? Math.max(4, Math.min(wrapRect.height - tipH - 4, gridRect.top - wrapRect.top + 8))
+        : Math.max(4, Math.min(wrapRect.height - tipH - 4, (wrapRect.height - tipH) * 0.45));
+
+      tooltip.style.left = Math.round(leftPx) + 'px';
+      tooltip.style.top = Math.round(topPx) + 'px';
+    }
+
+    function syncState() {
+      const activeGroup = hoverGroup || lockedGroup;
+
+      if (activeGroup) {
+        grid.dataset.focus = activeGroup;
+        wrap.dataset.focus = activeGroup;
+      } else {
+        delete grid.dataset.focus;
+        delete wrap.dataset.focus;
+      }
+
+      statBtns.forEach(function (b) {
+        const g = b.dataset.group;
+        const on = activeGroup === g;
+        b.classList.toggle('is-active', on);
+        b.classList.toggle('is-dimmed', activeGroup !== null && !on);
+        b.setAttribute('aria-pressed', String(lockedGroup === g));
+      });
+
+      renderTooltip(activeGroup);
+    }
+
+    // 產生 100 隻蜜蜂
     grid.innerHTML = '';
     for (let i = 0; i < 100; i++) {
       const btn = document.createElement('button');
       btn.type = 'button';
 
       let type = 'other';
+      let group = 'total';
       let svgMarkup = '';
+
       if (i < fullCcdBees) {
         type = 'ccd';
+        group = 'ccd';
         btn.className = 'q3-bee-cell is-ccd';
         btn.style.setProperty('--q3-delay', (i * 22) + 'ms');
         svgMarkup = '<svg viewBox="0 0 32 32" aria-hidden="true">' + beeInnerSvg('currentColor') + '</svg>';
       } else if (i === fullCcdBees && partialFrac > 0.001) {
         type = 'partial';
+        group = 'ccd';
         btn.className = 'q3-bee-cell is-partial';
         btn.style.setProperty('--q3-delay', (i * 22) + 'ms');
         svgMarkup =
@@ -1553,129 +1644,86 @@
 
       btn.innerHTML = svgMarkup;
       btn.dataset.type = type;
-      btn.dataset.index = String(i + 1);
+      btn.dataset.group = group;
       btn.setAttribute(
         'aria-label',
-        type === 'ccd'
-          ? '第 ' + (i + 1) + ' 隻：CCD 損失（占比 ' + ccdPct.toFixed(2) + '%）'
-          : type === 'partial'
-            ? '第 ' + (i + 1) + ' 隻：CCD 切點（左側 ' + (partialFrac * 100).toFixed(0) + '% 為 CCD）'
-            : '第 ' + (i + 1) + ' 隻：其他原因損失（占比 ' + otherPct.toFixed(2) + '%）'
+        group === 'ccd'
+          ? 'CCD 損失族群（占比 ' + ccdPct.toFixed(2) + '%，季均 ' + fmtNum(avgCcd) + ' 群）'
+          : '總損失族群（100%，季均 ' + fmtNum(avgLost) + ' 群，含 CCD 與其他原因）'
       );
 
+      // 滑鼠進入即切換整群高亮，移出則由整個 grid 統一清除避免縫隙閃爍
       btn.addEventListener('pointerenter', function (e) {
-        if (e.pointerType === 'mouse') showTooltip(btn);
+        if (e.pointerType !== 'mouse') return;
+        if (hoverGroup !== group) {
+          hoverGroup = group;
+          syncState();
+        }
       });
-      btn.addEventListener('pointerleave', function (e) {
-        if (e.pointerType === 'mouse') hideTooltip();
-      });
+
       btn.addEventListener('focus', function () {
-        if (btn.matches && btn.matches(':focus-visible')) showTooltip(btn);
+        if (btn.matches && btn.matches(':focus-visible')) {
+          hoverGroup = group;
+          syncState();
+        }
       });
-      btn.addEventListener('blur', hideTooltip);
+
+      btn.addEventListener('blur', function () {
+        if (hoverGroup === group) {
+          hoverGroup = null;
+          syncState();
+        }
+      });
+
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
-        if (activeCell === btn && !tooltip.hidden) {
-          hideTooltip();
-        } else {
-          showTooltip(btn);
-        }
+        lockedGroup = lockedGroup === group ? null : group;
+        syncState();
       });
 
       grid.appendChild(btn);
     }
 
-    function positionTooltip(btn) {
-      if (window.matchMedia('(max-width: 520px)').matches) {
-        tooltip.style.left = '';
-        tooltip.style.top = '';
-        return;
-      }
-      const wrapRect = wrap.getBoundingClientRect();
-      const btnRect = btn.getBoundingClientRect();
-      const tipW = tooltip.offsetWidth || 214;
-      const tipH = tooltip.offsetHeight || 112;
+    grid.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      hoverGroup = null;
+      syncState();
+    });
 
-      const centerX = btnRect.left - wrapRect.left + btnRect.width / 2;
-      const centerY = btnRect.top - wrapRect.top + btnRect.height / 2;
-
-      let leftPx = centerX > wrapRect.width * 0.55
-        ? centerX - tipW - 18
-        : centerX + 18;
-      leftPx = Math.max(4, Math.min(wrapRect.width - tipW - 4, leftPx));
-
-      let topPx = centerY - tipH / 2;
-      topPx = Math.max(4, Math.min(wrapRect.height - tipH - 4, topPx));
-
-      tooltip.style.left = Math.round(leftPx) + 'px';
-      tooltip.style.top = Math.round(topPx) + 'px';
-    }
-
-    function showTooltip(btn) {
-      activeCell = btn;
-      const type = btn.dataset.type;
-      const num = btn.dataset.index;
-      const isCcdSide = type === 'ccd' || type === 'partial';
-      const color = isCcdSide ? '#ffbf32' : 'rgba(237, 233, 227, 0.72)';
-
-      tooltip.style.borderColor = isCcdSide
-        ? 'rgba(255, 191, 50, 0.55)'
-        : 'rgba(237, 233, 227, 0.32)';
-
-      const extraNote = type === 'partial'
-        ? '<p class="q3-tt-note">第 ' + num + ' 隻為精準切點：左側 ' + (partialFrac * 100).toFixed(0) + '% 為 CCD，右側為其他原因。</p>'
-        : '';
-
-      tooltip.innerHTML =
-        '<div class="q3-tt-title">' +
-        '<span class="q3-tt-dot" style="background:' + color + '"></span>' +
-        '<span>' + (isCcdSide ? 'CCD 症狀損失' : '其他原因損失') + '</span>' +
-        '</div>' +
-        '<div class="q3-tt-pct" style="color:' + (isCcdSide ? '#ffbf32' : '#ede9e3') + '">' +
-        (isCcdSide ? ccdPct.toFixed(2) : otherPct.toFixed(2)) + '%' +
-        '</div>' +
-        '<div class="q3-tt-row"><span>季均損失</span><span>' + fmtNum(isCcdSide ? avgCcd : avgOther) + ' 群</span></div>' +
-        '<div class="q3-tt-row"><span>11 年合計（' + quarters + ' 季）</span><span>' + fmtNum(isCcdSide ? totalCcd : totalOther) + ' 群</span></div>' +
-        extraNote;
-
-      tooltip.hidden = false;
-      positionTooltip(btn);
-    }
-
-    function hideTooltip() {
-      activeCell = null;
-      tooltip.hidden = true;
-    }
-
-    // 點擊上方兩個統計標籤切換聚焦
-    const statBtns = Array.from(app.querySelectorAll('.q3-stat-btn'));
-    function syncFocus() {
-      if (focusGroup) {
-        grid.dataset.focus = focusGroup;
-        wrap.dataset.focus = focusGroup;
-      } else {
-        delete grid.dataset.focus;
-        delete wrap.dataset.focus;
-      }
-      statBtns.forEach(function (b) {
-        const g = b.dataset.group;
-        const on = focusGroup === g;
-        b.classList.toggle('is-active', on);
-        b.classList.toggle('is-dimmed', focusGroup !== null && !on);
-        b.setAttribute('aria-pressed', String(on));
-      });
-    }
-
+    // 上方兩顆圖例按鈕：懸停預覽、點擊鎖定
     statBtns.forEach(function (b) {
-      b.addEventListener('click', function () {
-        const g = b.dataset.group;
-        focusGroup = focusGroup === g ? null : g;
-        syncFocus();
+      const g = b.dataset.group;
+
+      b.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        hoverGroup = g;
+        syncState();
+      });
+
+      b.addEventListener('pointerleave', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        hoverGroup = null;
+        syncState();
+      });
+
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        lockedGroup = lockedGroup === g ? null : g;
+        syncState();
       });
     });
 
     document.addEventListener('click', function (e) {
-      if (!wrap.contains(e.target)) hideTooltip();
+      if (!app.contains(e.target)) {
+        lockedGroup = null;
+        hoverGroup = null;
+        syncState();
+      }
+    });
+
+    window.addEventListener('resize', function () {
+      const activeGroup = hoverGroup || lockedGroup;
+      if (activeGroup && !tooltip.hidden) positionTooltip(activeGroup);
     });
 
     // 捲動到圖表 3 時依序亮起前 22 隻 CCD 蜜蜂
