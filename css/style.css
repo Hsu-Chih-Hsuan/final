@@ -889,7 +889,7 @@ body[data-stage="conclusion"] .hex-bg--relight .relight-cell--glow {
   }
 
   .chart-kicker {
-    display: none;
+    display: block;
   }
 
   .chart-frame {
@@ -2410,4 +2410,43 @@ body[data-stage="conclusion"] .hex-bg--relight .relight-cell--glow {
     max-width: min(290px, 38vh);
     max-width: min(290px, 38svh);
   }
+}
+
+/* ============================================================
+   修復 Q1 ↔ Q2 卡頓，並維持原本的同步重疊淡入淡出
+   ============================================================ */
+
+/* 1. 保留獨立合成層解決卡頓，改回同步重疊交叉淡化（想跟原本速度一模一樣可把 0.4s 改為 0.5s） */
+.chart-slot {
+  isolation: isolate;
+  will-change: opacity;
+  transition: opacity 0.6s ease, visibility 0.4s ease;
+}
+
+/* 2. 不在畫面中的圖表，暫停 Q1 的 6 顆無限浮動動畫 */
+.chart-slot:not(.is-active) .q1-node-float {
+  animation-play-state: paused;
+}
+
+/* 3. 標題維持獨立圖層，避免交叉淡化時抗鋸齒跳動 */
+.chart-kicker {
+  transform: translateZ(0);
+}
+
+/* ============================================================
+   滑鼠反白選取顏色（用 0.99 避開瀏覽器自動壓暗成半透明）
+   ============================================================ */
+::selection {
+  background: rgba(255, 191, 50, 0.99); /* 等同 #ffbf32 */
+  color: #181310; /* 想改純黑可換成 #000000 */
+}
+
+/* 黃字區塊：反白改為白底黑字 */
+.label::selection,
+.label *::selection,
+.action-card__body strong::selection,
+.progress--hex .progress-dot.is-active .step-text::selection,
+.hero-number::selection {
+  background: rgba(255, 255, 255, 0.99); /* 等同 #ffffff */
+  color: #181310; /* 想改純黑可換成 #000000 */
 }
